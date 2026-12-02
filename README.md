@@ -52,6 +52,18 @@ OpenZeppelin releases whose class hashes match the deployed accounts, with their
 The payee was deployed on 2 December 2026 in transaction
 `0x25e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72` (block 18880131).
 
+## Each step on coord
+
+Every step is its own read on `coord.taifoon.dev`, and each answer links the next step:
+
+| Step | Call it |
+|---|---|
+| The payee account, its class and the Cairo source it matches | [`GET /v1/x402/starknet/account/0x06c1…a35d`](https://coord.taifoon.dev/v1/x402/starknet/account/0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d) |
+| The wall's Starknet terms | [`GET /v1/x402/starknet/terms/data.onchain_query`](https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query) |
+| The outside execution your account signs | `GET /v1/x402/starknet/outside-execution?class=data.onchain_query&from=0xYOUR_ACCOUNT` |
+| The check of a signed payment | `POST /v1/x402/starknet/verify` |
+| A settlement on chain, and whether it is final | [`GET /v1/x402/starknet/settlement/0x25e8…dde72`](https://coord.taifoon.dev/v1/x402/starknet/settlement/0x25e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72) |
+
 ## Run each step
 
 ```sh
