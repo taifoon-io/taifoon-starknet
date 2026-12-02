@@ -146,27 +146,130 @@ export function receiptProblem(r: Receipt | null | undefined, c: { payTo: string
   return null;
 }
 /** the public RPC of a Starknet network from its row of the chain table (coord chains.cue `starknet.rpc`, vendored chain-kinds.json) */
-const tableRpc = (caip2: string | undefined): string => (caip2 ? (chainKinds as unknown as { chains: Record<string, { starknet?: { rpc?: string } }> }).chains[caip2]?.starknet?.rpc ?? '' : '');
-/** the RPCs a Starknet read goes to: the deployment's (X402_STARKNET_RPC_URL, comma-separated https URLs) first, then the chain table's */
-export const starknetRpcs = (env: Env = process.env, caip2?: string): string[] =>
-  [...new Set([...String(env.X402_STARKNET_RPC_URL ?? '').split(','), tableRpc(caip2)].map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)))];
-/** null when the chain shows the settlement (receiptProblem), else the code. Read only; waits up to `waitMs` for a final receipt;
+type ChainRow = { starknet?: { rpc?: string; final_status?: string } };
+const rowOf = (caip2: string | undefined): ChainRow['starknet'] => (caip2 ? (chainKinds as unknown as { chains: Record<string, ChainRow> }).chains[caip2]?.starknet : undefined);
+const tableRpc = (caip2: string | undefined): string => rowOf(caip2)?.rpc ?? '';
+/** the RPCs a Starknet read goes to: the chain table's row, and in a test run only, X402_STARKNET_RPC_URL (comma-separated https URLs) before it */
+export const starknetRpcs = (env: Env = process.env, caip2?: string): string[] => {
+  const test = Boolean(process.env.VITEST) || process.env.NODE_ENV === 'test';
+  return [...new Set([...(test ? String(env.X402_STARKNET_RPC_URL ?? '').split(',') : []), tableRpc(caip2)].map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)))];
+};
+/** the receipt status that counts a payment on `caip2` final: the chain row's final_status (coord chains.cue); '' when the row names none,
+ *  and then no payment is ever final */
+export const starknetFinalStatus = (caip2: string | undefined): string => rowOf(caip2)?.final_status ?? '';
+/** whether a receipt reads the chain row's final status (ACCEPTED_ON_L1); accepted on L2 is accepted, not final */
+export const starknetReceiptFinal = (r: { finality_status?: string; execution_status?: string } | null | undefined, caip2: string | undefined): boolean => {
+  const want = starknetFinalStatus(caip2);
+  return want !== '' && r?.execution_status === 'SUCCEEDED' && r.finality_status === want;
+};
+/** whether the chain shows the transaction final now (one read, no wait); false when no RPC answers. Never throws. */
+export async function starknetSettlementFinal(c: { tx: string; network: string }, deps: { rpcs?: readonly string[]; fetchImpl?: typeof fetch } = {}): Promise<boolean> {
+  const doFetch = deps.fetchImpl ?? fetch; const rpcs = deps.rpcs ?? starknetRpcs(process.env, c.network);
+  if (!isStarknetTxHash(c.tx)) return false;
+  for (const u of rpcs.slice(0, 3)) {
+    const answer = await doFetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(8_000),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'starknet_getTransactionReceipt', params: { transaction_hash: c.tx } }) })
+      .then((r) => r.json() as Promise<{ result?: Receipt }>).then((j) => ({ ok: true as const, j }), (e: unknown) => ({ ok: false as const, e })); // an RPC that does not answer: the next one
+    if (answer.ok && answer.j?.result) return starknetReceiptFinal(answer.j.result, c.network);
+  }
+  return false;
+}
+/** null when the chain shows the settlement accepted (receiptProblem; on L2 it is accepted, not final: starknetSettlementFinal), else the code. Read only; waits up to `waitMs` for an accepted receipt;
  *  never throws: an RPC that does not answer is `settlement_pending`, never a pass. */
 export async function confirmStarknetSettlement(c: { tx: string; payTo: string; asset: string; amount: string; from: string; network?: string },
   deps: { rpcs?: readonly string[]; fetchImpl?: typeof fetch; waitMs?: number } = {}): Promise<StarknetCode | null> {
-  const doFetch = deps.fetchImpl ?? fetch; const rpcs = deps.rpcs ?? starknetRpcs(process.env, c.network);
+  const rpcs = deps.rpcs ?? starknetRpcs(process.env, c.network);
   if (!rpcs.length || !isStarknetTxHash(c.tx)) return STARKNET_CODES.rpc;
   const until = Date.now() + Math.max(0, deps.waitMs ?? 60_000);
   for (let i = 0; ; i++) {
-    let got: Receipt | null = null;
-    for (const u of rpcs.slice(0, 3)) {
-      const res = await doFetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(8_000),
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'starknet_getTransactionReceipt', params: { transaction_hash: c.tx } }) })
-        .then((r) => r.json() as Promise<{ result?: Receipt }>).catch(() => null); // an RPC that does not answer: the next one
-      if (res?.result) { got = res.result; break; }
-    }
+    const got = (await starknetCall<Receipt>('starknet_getTransactionReceipt', { transaction_hash: c.tx }, { ...deps, rpcs }))?.result ?? null;
     const why = receiptProblem(got, c);
     if (why !== STARKNET_CODES.pending || Date.now() >= until) return why;
     await new Promise((r) => setTimeout(r, Math.min(4_000, 1_000 * (i + 1))));
   }
+}
+
+// ── reads and the unsigned payment, for the public ops of the rail (lib/starknet-x402-ops) ───────────────────────────────
+type RpcDeps = { rpcs?: readonly string[]; fetchImpl?: typeof fetch; network?: string };
+/** one Starknet JSON-RPC read over up to 3 RPCs: the first answer with a result, else the first error the chain named (`error.code`,
+ *  e.g. 20 contract not found, 29 transaction not found), else null when no RPC answered. Never throws. */
+export async function starknetCall<T>(method: string, params: Record<string, unknown>, deps: RpcDeps = {}): Promise<{ result?: T; error?: { code: number } } | null> {
+  const doFetch = deps.fetchImpl ?? fetch; const rpcs = deps.rpcs ?? starknetRpcs(process.env, deps.network);
+  let named: { error: { code: number } } | null = null;
+  for (const u of rpcs.slice(0, 3)) {
+    const res = await doFetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(8_000),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
+      .then((r) => r.json() as Promise<{ result?: T; error?: { code?: unknown } }>).catch(() => null); // an RPC that does not answer: the next one
+    if (res?.result !== undefined && res.result !== null) return { result: res.result };
+    if (!named && typeof res?.error?.code === 'number') named = { error: { code: res.error.code } };
+  }
+  return named;
+}
+/** the chain's error codes a read names (Starknet JSON-RPC spec) */
+export const RPC_NOT_FOUND = Object.freeze({ contract: 20, tx: 29 });
+
+export type StarknetAccount = { address: string; deployed: boolean; class_hash: string | null; nonce: string | null };
+/** an address's class hash and nonce at the latest block; deployed false when the chain names no contract there; null when no RPC answered */
+export async function starknetAccountOf(address: string, deps: RpcDeps = {}): Promise<StarknetAccount | null> {
+  const a = starknetAddress(address);
+  if (!a) return null;
+  const at = { block_id: 'latest', contract_address: a };
+  const [cls, nonce] = await Promise.all([starknetCall<string>('starknet_getClassHashAt', at, deps), starknetCall<string>('starknet_getNonce', at, deps)]);
+  if (cls?.error?.code === RPC_NOT_FOUND.contract) return { address: a, deployed: false, class_hash: null, nonce: null };
+  const h = starknetAddress(cls?.result);
+  if (!h) return null;
+  const n = feltOf(nonce?.result);
+  return { address: a, deployed: true, class_hash: h, nonce: n === null ? null : '0x' + n.toString(16) };
+}
+
+export type StarknetReceipt = Receipt & { type?: string; transaction_hash?: string; block_hash?: string; actual_fee?: { amount?: string; unit?: string } };
+/** a transaction's receipt: the receipt, `not_found` when the chain names no such transaction, or null when no RPC answered */
+export async function starknetReceiptOf(tx: string, deps: RpcDeps = {}): Promise<StarknetReceipt | 'not_found' | null> {
+  if (!isStarknetTxHash(tx)) return 'not_found';
+  const r = await starknetCall<StarknetReceipt>('starknet_getTransactionReceipt', { transaction_hash: tx }, deps);
+  if (r?.error?.code === RPC_NOT_FOUND.tx) return 'not_found';
+  return r?.result ?? null;
+}
+/** every Transfer a receipt carries, per emitting contract (transfersOf on each), in the one address form; a contract whose Transfer
+ *  fits no layout is left out (transfersOf fails closed) */
+export function receiptTransfers(events: readonly StarknetEvent[] | undefined): { asset: string; from: string; to: string; amount: string }[] {
+  const emitters = [...new Set((events ?? []).filter((e) => feltOf(e.keys?.[0]) === EVENT_TRANSFER).map((e) => starknetAddress(e.from_address)).filter((x): x is string => Boolean(x)))];
+  return emitters.flatMap((asset) => (transfersOf(events, asset) ?? []).map((t) => ({ asset, from: starknetAddress(t.from) ?? '0x0', to: starknetAddress(t.to) ?? '0x0', amount: t.amount.toString() })));
+}
+/** the finality of a receipt, the two stages named apart: accepted on L2 (the sequencer's block) and accepted on L1 (its state update
+ *  proven on Ethereum: final) */
+export function finalityOf(r: Pick<Receipt, 'finality_status'> | null | undefined): { accepted_on_l2: boolean; accepted_on_l1: boolean } {
+  const f = String(r?.finality_status ?? '');
+  return { accepted_on_l2: f === 'ACCEPTED_ON_L2' || f === 'ACCEPTED_ON_L1', accepted_on_l1: f === 'ACCEPTED_ON_L1' };
+}
+
+/** the SNIP-12 types of a SNIP-9 v2 outside execution (the x402 Starknet scheme) */
+export const OUTSIDE_EXECUTION_TYPES = Object.freeze({
+  StarknetDomain: [{ name: 'name', type: 'shortstring' }, { name: 'version', type: 'shortstring' }, { name: 'chainId', type: 'shortstring' }, { name: 'revision', type: 'shortstring' }],
+  OutsideExecution: [{ name: 'Caller', type: 'ContractAddress' }, { name: 'Nonce', type: 'felt' }, { name: 'Execute After', type: 'u128' }, { name: 'Execute Before', type: 'u128' }, { name: 'Calls', type: 'Call*' }],
+  Call: [{ name: 'To', type: 'ContractAddress' }, { name: 'Selector', type: 'selector' }, { name: 'Calldata', type: 'felt*' }],
+});
+/** one accept of a 402 on Starknet, as the wall's challenge writes it */
+export type StarknetAccept = { scheme?: unknown; network?: unknown; asset?: unknown; amount?: unknown; payTo?: unknown; maxTimeoutSeconds?: unknown; extra?: { feePayer?: unknown } };
+const hexOf = (v: bigint) => '0x' + v.toString(16);
+/** The unsigned payment of one accept: the SNIP-12 rev 1 typed data of a SNIP-9 v2 OutsideExecution holding exactly one
+ *  transfer(payTo, amount) of the asset, Caller = the accept's fee payer, valid until now + maxTimeoutSeconds. The buyer's account signs it
+ *  (account.signMessage); nothing is signed or sent here. Byte for byte the public CLI's (github.com/taifoon-io/cli src/chains/starknet.mjs
+ *  starknetPaymentOf), and it passes starknetPaymentProblem. Pure. */
+export function starknetOutsideExecutionOf(a: StarknetAccept, from: unknown, nowS: number, nonce: unknown):
+  { ok: true; typed_data: { types: typeof OUTSIDE_EXECUTION_TYPES; primaryType: 'OutsideExecution'; domain: Record<string, string>; message: Record<string, unknown> }; signer: string; requirement: StarknetRequirement } | { ok: false; reason: StarknetCode } {
+  const C = STARKNET_CODES;
+  const network = String(a.network ?? ''); const chainId = chainIdOf(network);
+  const fee = feltOf(a.extra?.feePayer); const asset = feltOf(a.asset); const payTo = feltOf(a.payTo); const n = feltOf(nonce);
+  const amount = typeof a.amount === 'string' && /^[0-9]{1,78}$/.test(a.amount) ? BigInt(a.amount) : null;
+  const timeout = Number(a.maxTimeoutSeconds);
+  if (a.scheme !== 'exact' || chainId === null || fee === null || fee === 0n || fee === ANY_CALLER || !asset || !payTo || amount === null || amount >= 1n << 256n
+    || !Number.isInteger(timeout) || timeout <= MIN_SETTLE_MARGIN_S) return { ok: false, reason: C.requirements };
+  const signer = starknetAddress(from);
+  if (!signer || feltOf(from) === fee || n === null) return { ok: false, reason: C.payload };
+  const requirement: StarknetRequirement = { network, payTo: String(a.payTo), asset: String(a.asset), amount: amount.toString(), feePayer: String(a.extra!.feePayer), maxTimeoutSeconds: timeout };
+  return { ok: true, signer: String(from), requirement, typed_data: { types: OUTSIDE_EXECUTION_TYPES, primaryType: 'OutsideExecution',
+    domain: { name: DOMAIN_NAME, version: '2', chainId: hexOf(chainId), revision: '1' },
+    message: { Caller: String(a.extra!.feePayer), Nonce: hexOf(n & ((1n << 251n) - 1n)), 'Execute After': 1, 'Execute Before': nowS + timeout,
+      Calls: [{ To: String(a.asset), Selector: hexOf(SELECTOR_TRANSFER), Calldata: [String(a.payTo), hexOf(amount % U128), hexOf(amount / U128)] }] } } };
 }

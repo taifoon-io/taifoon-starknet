@@ -27,9 +27,10 @@ The circuit of one sale, 33 s: [`assets/taifoon-circuit-starknet.mp4`](https://g
 cue/starknet.cue            the rows: network, tokens (USDC, STRK at the oracle rate), facilitator, payee, finality
         │
         ▼
-src/web/starknet-rail.ts    the wall's 402: one accept per token, payTo the payee, extra.feePayer the facilitator's
+src/starknet-rail.ts        the wall's 402: one accept per token, payTo the payee, extra.feePayer the facilitator's
 src/cli/starknet.mjs        the buyer: SNIP-12 typed data of a SNIP-9 outside execution holding one transfer(payTo, amount)
-src/web/x402-starknet.ts    the wall: checks the signed message against its terms, then finds the transfer in the receipt
+src/x402-starknet.ts        the wall: checks the signed message against its terms, then finds the transfer in the receipt
+src/starknet-x402-ops.ts    each step as its own read on coord.taifoon.dev/v1/x402/starknet/…
 src/signer/*.mjs            the payee's one deploy: its transaction hash rebuilt from the rows, signed once by the vault key
         │
         ▼
