@@ -1,0 +1,82 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/taifoon-io/taifoon-starknet/master/assets/banner.svg" alt="Taifoon on Starknet" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/network-starknet%3ASN__MAIN-3DA5FF?style=flat-square&labelColor=000000" alt="Starknet mainnet">
+  <img src="https://img.shields.io/badge/x402-v2%20exact-00B5B8?style=flat-square&labelColor=000000" alt="x402 v2 exact">
+  <img src="https://img.shields.io/badge/pay%20in-USDC%20%C2%B7%20STRK-E6F0F7?style=flat-square&labelColor=000000" alt="USDC and STRK">
+  <img src="https://img.shields.io/badge/keys%20in%20this%20repo-0-E6F0F7?style=flat-square&labelColor=000000" alt="no keys">
+</p>
+
+An agent pays a Taifoon wall per call on Starknet, in USDC or STRK. Its own account signs the payment, a facilitator submits
+it and pays the gas, the money lands in Taifoon's payee account, and the block it lands in is proven under the Taifoon root.
+This repo holds the code on that path, the Starknet rows it reads, and the Cairo source of every contract it calls.
+
+## The film
+
+<a href="https://github.com/taifoon-io/taifoon-starknet/raw/master/assets/taifoon-starknet.mp4"><img src="https://raw.githubusercontent.com/taifoon-io/taifoon-starknet/master/assets/taifoon-starknet.jpg" alt="Taifoon on Starknet, the film" width="100%"></a>
+
+Starknet blocks read into the Taifoon root and proven on `/v1`, then an x402 call paid in Starknet USDC, from the terminal
+(2:27, [`assets/taifoon-starknet.mp4`](https://github.com/taifoon-io/taifoon-starknet/raw/master/assets/taifoon-starknet.mp4)).
+The circuit of one sale, 33 s: [`assets/taifoon-circuit-starknet.mp4`](https://github.com/taifoon-io/taifoon-starknet/raw/master/assets/taifoon-circuit-starknet.mp4).
+
+## How one payment runs
+
+```
+cue/starknet.cue            the rows: network, tokens (USDC, STRK at the oracle rate), facilitator, payee, finality
+        │
+        ▼
+src/web/starknet-rail.ts    the wall's 402: one accept per token, payTo the payee, extra.feePayer the facilitator's
+src/cli/starknet.mjs        the buyer: SNIP-12 typed data of a SNIP-9 outside execution holding one transfer(payTo, amount)
+src/web/x402-starknet.ts    the wall: checks the signed message against its terms, then finds the transfer in the receipt
+src/signer/*.mjs            the payee's one deploy: its transaction hash rebuilt from the rows, signed once by the vault key
+        │
+        ▼
+Cairo on Starknet
+  buyer's account   execute_from_outside_v2      called by the facilitator's fee payer, who pays the gas
+  token             transfer(payTo, amount)      STRK or Circle USDC
+  payee account     receives                     OpenZeppelin EthAccountUpgradeable v3.0.0   cairo/openzeppelin-v3.0.0
+  fee payer         submits                      OpenZeppelin AccountUpgradeable v1.0.0      cairo/openzeppelin-v1.0.0
+```
+
+Taifoon adds no Cairo contract of its own: each on-chain step is a standard account or token. `cairo/` holds the
+OpenZeppelin releases whose class hashes match the deployed accounts, with their MIT licence.
+
+| On chain | Address | Class |
+|---|---|---|
+| Taifoon payee | `0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d` | `0x000b5bcc…3d7c`, EthAccountUpgradeable v3.0.0 |
+| STRK | `0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d` | StarkGate token |
+| USDC | `0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb` | Circle native USDC |
+
+The payee was deployed on 2 December 2026 in transaction
+`0x25e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72` (block 18880131).
+
+## Run each step
+
+```sh
+npm install
+node demo/pay-flow.mjs account                                  # the payee's class hash and nonce, read from Starknet
+node demo/pay-flow.mjs quote data.onchain_query                 # the wall's Starknet terms
+node demo/pay-flow.mjs plan data.onchain_query 0xYOUR_ACCOUNT   # the typed data your account signs; nothing is signed here
+node demo/pay-flow.mjs trace 0xTX_HASH                          # the receipt, its transfers, and the proof under the root
+```
+
+The quote and plan steps use the public [`@taifoon/cli`](https://github.com/taifoon-io/cli) Starknet library; the trace reads
+Starknet's RPC and `https://coord.taifoon.dev/v1/chain/1000007/tx/{hash}/receipt`. Nothing here holds a key or sends a
+transaction.
+
+## Next steps
+
+| Week | Step |
+|---|---|
+| 1 | [A facilitator settles payments to the Taifoon payee](https://github.com/taifoon-io/taifoon-starknet/issues/1) |
+| 1 | [Walls quote Starknet on mainnet](https://github.com/taifoon-io/taifoon-starknet/issues/2) |
+| 2 | [Every payment step as its own /v1 read](https://github.com/taifoon-io/taifoon-starknet/issues/3) |
+| 2 | [The first agent payment in STRK, traced and proven](https://github.com/taifoon-io/taifoon-starknet/issues/4) |
+| 3 | [Count a payment once Ethereum has verified its block](https://github.com/taifoon-io/taifoon-starknet/issues/5) |
+| 3 | [Fund the payee over CCTP v2](https://github.com/taifoon-io/taifoon-starknet/issues/6) |
+| 4 | [Starknet sellers on the Taifoon market](https://github.com/taifoon-io/taifoon-starknet/issues/7) |
+| 4 | [A Starknet agent cohort](https://github.com/taifoon-io/taifoon-starknet/issues/8) |
+
+<p align="center"><a href="https://www.taifoon.io">taifoon.io</a> · <a href="https://coord.taifoon.dev/v1/openapi.json">API</a> · info@taifoon.io</p>

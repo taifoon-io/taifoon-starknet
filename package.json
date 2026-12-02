@@ -1,0 +1,9 @@
+{
+  "name": "taifoon-starknet",
+  "private": true,
+  "type": "module",
+  "description": "Taifoon on Starknet: the code paths, the Cairo contracts they call, and one script per payment step",
+  "scripts": { "account": "node demo/pay-flow.mjs account", "quote": "node demo/pay-flow.mjs quote", "plan": "node demo/pay-flow.mjs plan", "trace": "node demo/pay-flow.mjs trace" },
+  "dependencies": { "@taifoon/cli": "github:taifoon-io/cli#0a15547af11d620dbf56367e3b5f11226db648b3" },
+  "license": "MIT"
+}
