@@ -1,0 +1,20 @@
+name: cli
+on:
+  push:
+    branches: [master]
+  pull_request:
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node --check bin/cli.mjs
+      - name: live reads (402 terms, proof, bounds, plan); nothing is signed or sent
+        run: |
+          for c in terms proof bounds plan; do node bin/cli.mjs "$c" > "$c.out" || { cat "$c.out"; exit 1; }; done
+          grep -q '"network": "starknet:SN_MAIN"' terms.out
+          grep -q '"proof_state": "proven"' proof.out
+          grep -q '"paused": false' bounds.out
+      - run: npm pack --dry-run
