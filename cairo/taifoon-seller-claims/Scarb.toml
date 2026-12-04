@@ -1,0 +1,20 @@
+[package]
+name = "taifoon_seller_claims"
+version = "0.1.0"
+edition = "2024_07"
+cairo-version = "=2.22.0"
+description = "TaifoonSellerClaims on Starknet: one signed root of cumulative payee balances per epoch (the EVM leaf and EIP-712 Root under a salted domain, verified against the same secp256k1 signer), claimed by proof from the vault account's allowance within a per-claim and a per-day cap."
+license = "MIT"
+
+[dependencies]
+starknet = "2.22.0"
+
+[dev-dependencies]
+cairo_test = "2.22.0"
+
+[[target.starknet-contract]]
+sierra = true
+casm = true
+
+[cairo]
+sierra-replace-ids = true

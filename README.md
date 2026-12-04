@@ -121,10 +121,9 @@ A single paid call uses standard accounts and tokens only. `cairo/` holds the Op
 the deployed accounts, with their MIT licence.
 
 Taifoon deploys its own Cairo contract for payouts: **TaifoonSellerClaims**. One signed root pays many sellers; each seller
-claims its earnings with a Merkle proof, capped per claim and per day on chain, from an allowance of our payee account. It is built
-with Scarb 2.22.0 (Sierra 1.10.0) and tested with snforge. Its source is in
-[taifoon-agents](https://github.com/taifoon-io/taifoon-agents/tree/master/protocols/ours/seller-claims-starknet) and moves into
-this repo with the open-source release.
+claims its earnings with a Merkle proof, capped per claim and per day on chain, from an allowance of our payee account. Its source is
+in [`cairo/taifoon-seller-claims`](cairo/taifoon-seller-claims) (MIT), built with Scarb 2.22.0 (Sierra 1.10.0); `scarb test` runs
+its tests in CI on every change.
 
 | TaifoonSellerClaims | Network | Address or hash |
 |---|---|---|

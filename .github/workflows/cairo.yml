@@ -1,0 +1,18 @@
+name: cairo
+on:
+  push:
+    branches: [master]
+  pull_request:
+jobs:
+  seller-claims:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cairo/taifoon-seller-claims
+    steps:
+      - uses: actions/checkout@v4
+      - uses: software-mansion/setup-scarb@v1
+        with:
+          scarb-version: "2.22.0"
+      - run: scarb build
+      - run: scarb test
