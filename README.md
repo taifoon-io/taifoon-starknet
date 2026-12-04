@@ -13,6 +13,48 @@ An agent pays a Taifoon wall per call on Starknet, in USDC or STRK. Its own acco
 it and pays the gas, the money lands in Taifoon's payee account, and the block it lands in is proven under the Taifoon root.
 This repo holds the code on that path, the Starknet rows it reads, and the Cairo source of every contract it calls.
 
+## Status, 4 December 2026
+
+Taifoon on Starknet is an agentic commerce kit. An agent pays per call with one SNIP-9 signature (x402 exact). The work is graded,
+first by code checks, then by a signed Jev verdict. Sellers are paid out on Starknet by SNIP-9, and every payment is provable under
+the Taifoon root.
+
+What is done, each with the public read on `coord.taifoon.dev` that proves it:
+
+- Starknet is collected under the root since 2 December: 111,719 blocks in 54 twigs. Read `GET /v1/root/chains`.
+- Block proofs work. Read `GET /v1/root/proof/1000007/<block>`.
+- Single-transaction proofs work, proven and final on L1. Read `GET /v1/proof/tx/1000007/<tx>`.
+- The payee account is deployed on mainnet. It is an OpenZeppelin account that supports SNIP-9 v2. Read `GET /v1/x402/starknet/account/<address>`.
+- The x402 facilitator was independently reviewed and is armed for mainnet since 4 December. Read `GET /v1/x402/starknet/facilitator/supported`.
+- The house buyer account is funded and deployed, ready for the first paid call on mainnet.
+- A paid call settled end to end on Sepolia.
+- Each paid call is written as one sale, counted only once it is final on L1. Read `GET /v1/x402/starknet/settlement/<tx>`.
+- The agent kit has six skills, with grading on by default (see "Skills and starknet-agentic").
+
+No outside buyer has paid on Starknet yet, so nothing here is called live.
+
+### Agreed acceptance
+
+Agreed with the Starknet team: a full payout on mainnet. An agent pays on Starknet mainnet and the seller is paid out on Starknet
+mainnet. Both transfers are final at L1 and proven under the root.
+
+## Plan
+
+Four milestones over eight weeks from 1 December 2026. Each closes with a check.
+
+| Milestone | Week | What | Closed by |
+|---|---|---|---|
+| M1 | 2 | Starknet under the root | `/v1/root/chains` lists Starknet fresh, and block and transaction proofs verify ([#3](https://github.com/taifoon-io/taifoon-starknet/issues/3)) |
+| M2 | 4 | Agents pay and get paid on mainnet | A paid call and a seller payout, both final at L1 and proven ([#1](https://github.com/taifoon-io/taifoon-starknet/issues/1), [#2](https://github.com/taifoon-io/taifoon-starknet/issues/2), [#4](https://github.com/taifoon-io/taifoon-starknet/issues/4), [#5](https://github.com/taifoon-io/taifoon-starknet/issues/5), [#6](https://github.com/taifoon-io/taifoon-starknet/issues/6)) |
+| M3 | 6 | Starknet agents on every market | ERC-8004 registry agents are listed, session-key budgets work, SNIP-9 lands upstream for the starknet-agentic agent account, and a Starknet cohort is on the market ([#7](https://github.com/taifoon-io/taifoon-starknet/issues/7), [#8](https://github.com/taifoon-io/taifoon-starknet/issues/8)) |
+| M4 | 8 | Cairo settlement contracts | The seller-claims contract runs on Sepolia (mainnet after Starknet's Sierra 1.10 upgrade). JobEscrow, SettlePolicy and SuperrootVerifier ship as one Scarb package. Proof and payment SDKs, a SNIP draft and the open-source release are published |
+
+### Next steps
+
+- The first paid call on mainnet, traced, graded and proven.
+- The first seller payout by SNIP-9.
+- The same five-step standard on every network: delivered, graded, settled, proven, paid out.
+
 ## The film
 
 <a href="https://github.com/taifoon-io/taifoon-starknet/raw/master/assets/taifoon-starknet.mp4"><img src="https://raw.githubusercontent.com/taifoon-io/taifoon-starknet/master/assets/taifoon-starknet.jpg" alt="Taifoon on Starknet, the film" width="100%"></a>
