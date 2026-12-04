@@ -47,7 +47,7 @@ Four milestones over eight weeks from 1 December 2026. Each closes with a check.
 | M1 | 2 | Starknet under the root | `/v1/root/chains` lists Starknet fresh, and block and transaction proofs verify ([#3](https://github.com/taifoon-io/taifoon-starknet/issues/3)) |
 | M2 | 4 | Agents pay and get paid on mainnet | A paid call and a seller payout, both final at L1 and proven ([#1](https://github.com/taifoon-io/taifoon-starknet/issues/1), [#2](https://github.com/taifoon-io/taifoon-starknet/issues/2), [#4](https://github.com/taifoon-io/taifoon-starknet/issues/4), [#5](https://github.com/taifoon-io/taifoon-starknet/issues/5), [#6](https://github.com/taifoon-io/taifoon-starknet/issues/6)) |
 | M3 | 6 | Starknet agents on every market | ERC-8004 registry agents are listed, session-key budgets work, SNIP-9 lands upstream for the starknet-agentic agent account, and a Starknet cohort is on the market ([#7](https://github.com/taifoon-io/taifoon-starknet/issues/7), [#8](https://github.com/taifoon-io/taifoon-starknet/issues/8)) |
-| M4 | 8 | Cairo settlement contracts | The seller-claims contract runs on Sepolia (mainnet after Starknet's Sierra 1.10 upgrade). JobEscrow, SettlePolicy and SuperrootVerifier ship as one Scarb package. Proof and payment SDKs, a SNIP draft and the open-source release are published |
+| M4 | 8 | Cairo settlement contracts | The seller-claims contract runs on Sepolia (mainnet: declare, deploy and capped approve planned, no allow list needed). JobEscrow, SettlePolicy and SuperrootVerifier ship as one Scarb package. Proof and payment SDKs, a SNIP draft and the open-source release are published |
 
 ### Next steps
 
@@ -92,8 +92,10 @@ Cairo on Starknet
   fee payer         submits                      OpenZeppelin AccountUpgradeable v1.0.0      cairo/openzeppelin-v1.0.0
 ```
 
-Taifoon adds no Cairo contract of its own: each on-chain step is a standard account or token. `cairo/` holds the
-OpenZeppelin releases whose class hashes match the deployed accounts, with their MIT licence.
+On mainnet today every on-chain step is a standard account or token. `cairo/` holds the OpenZeppelin releases whose class
+hashes match the deployed accounts, with their MIT licence. Taifoon's one Cairo contract, TaifoonSellerClaims (one signed root
+pays many sellers, capped per claim and per day), runs on Sepolia; its mainnet declare, deploy and capped approve are planned
+and signed by our own signer. Declaring on Starknet needs no allow list.
 
 | On chain | Address | Class |
 |---|---|---|
