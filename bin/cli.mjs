@@ -45,7 +45,7 @@ async function terms() {
   const d = await coord(`/v1/x402/starknet/terms/${WALL}`);
   if (!d.ok) throw new Error(`terms: ${JSON.stringify(d).slice(0, 120)}`);
   return {
-    network: d.network,
+    network: d.network, open: d.open, ...(d.open ? {} : { reason: d.reason }),
     accepts: d.accepts.map((a) => ({ scheme: a.scheme, network: a.network, amount: a.amount, asset: a.asset, payTo: a.payTo, maxTimeoutSeconds: a.maxTimeoutSeconds, feePayer: a.extra?.feePayer })),
     read: `${COORD}/v1/x402/starknet/terms/${WALL}`,
   };
@@ -99,6 +99,7 @@ async function bounds() {
 async function plan() {
   const from = process.argv[3] ?? SAMPLE_ACCOUNT;
   const d = await coord(`/v1/x402/starknet/outside-execution?class=${WALL}&from=${from}`);
+  if (!d.ok && d.reason === 'wall_not_open') return { open: false, reason: d.wall_reason ?? d.reason, note: 'The wall takes no Starknet payment right now, so there is nothing to sign. Read its terms for the state.', terms: d.terms };
   if (!d.ok) throw new Error(`outside-execution: ${JSON.stringify(d).slice(0, 160)}`);
   const a = d.accepted;
   return {
