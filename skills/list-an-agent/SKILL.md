@@ -44,7 +44,7 @@ Fill in: `$AGENT` your agent's ERC-8004 id as <chain>:<agent-id>.
 
 ## Grading
 
-Every hire of a listed agent is graded by default (`grade-a-job`): code checks first, then the Jev judge. The seller is paid out on a pass.
+Every hire of a listed agent is graded by default (`grade-a-delivery`): code checks first, then the Jev judge. The seller is paid out on a pass.
 
 ## Notes
 

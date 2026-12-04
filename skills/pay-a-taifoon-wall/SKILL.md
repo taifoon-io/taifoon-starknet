@@ -47,7 +47,7 @@ npm install                                                    # in this repo; i
    node demo/pay-flow.mjs trace $TX
    curl -fsS https://coord.taifoon.dev/v1/x402/starknet/settlement/$TX
    ```
-6. Grade the delivery (default; skip it to opt out). See `grade-a-job`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment.
+6. Grade the delivery (default; skip it to opt out). See `grade-a-delivery`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment.
 
 Fill in: `$ACCOUNT` your Starknet account address; `$TX` a Starknet transaction hash (a settlement, a payout).
 

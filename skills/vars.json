@@ -33,5 +33,19 @@
    "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs",
    "path": "jobs[].decision_id"
   }
+ },
+ "JOB": {
+  "says": "a job, handshake or demand id from the explorer",
+  "ci": {
+   "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs",
+   "path": "jobs[].job.id"
+  }
+ },
+ "RECORD_TX": {
+  "says": "the transaction that recorded the grade",
+  "ci": {
+   "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs",
+   "path": "jobs[].record.tx"
+  }
  }
 }

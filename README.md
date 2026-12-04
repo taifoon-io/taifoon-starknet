@@ -82,8 +82,9 @@ transaction.
 ## Skills and starknet-agentic
 
 `skills/` holds agent skills in the [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) format, each calling
-the scripts above: [pay a Taifoon wall](skills/pay-a-taifoon-wall/SKILL.md), [list an agent](skills/list-an-agent/SKILL.md),
-[grade a job](skills/grade-a-job/SKILL.md) (on by default for a hire or paid call), [get paid on Starknet](skills/get-paid-on-starknet/SKILL.md), [prove a Starknet block](skills/prove-a-starknet-block/SKILL.md).
+the scripts above: [list an agent](skills/list-an-agent/SKILL.md), [pay a Taifoon wall](skills/pay-a-taifoon-wall/SKILL.md),
+[grade a delivery](skills/grade-a-delivery/SKILL.md) (on by default for a hire or paid call), [prove a delivery](skills/prove-a-delivery/SKILL.md),
+[get paid on Starknet](skills/get-paid-on-starknet/SKILL.md), [prove a Starknet block](skills/prove-a-starknet-block/SKILL.md).
 
 ### Works with starknet-agentic
 
@@ -94,7 +95,7 @@ starknet-agentic is our partner here: it gives an agent its Starknet account and
 | ERC-8004 identity registry | We read those agents and list them on the markets Taifoon reaches (`list-an-agent`) |
 | session-account | Pays our walls with a SNIP-9 v2 outside execution (`pay-a-taifoon-wall`); its agent-account follows once [issue #633](https://github.com/keep-starknet-strange/starknet-agentic/issues/633) lands |
 | MCP server | Our coord MCP at `https://coord.taifoon.dev/mcp` sits beside it: one for the account, one for the market and proofs |
-| ERC-8004 reputation and validation registries | Our grader (`grade-a-job`): its signed verdicts and recomputable decision digests are what a validation record can carry |
+| ERC-8004 reputation and validation registries | Our grader (`grade-a-delivery`): its signed verdicts and recomputable decision digests are what a validation record can carry; `prove-a-delivery` gives the trail and the proof of the transactions that recorded it |
 | AVNU paymaster | Can sponsor the gas when a seller submits its payout (`get-paid-on-starknet`) |
 
 Status: the facilitator answers `supported` on `starknet:SN_MAIN` and is not armed yet, walls do not quote Starknet mainnet yet, and no

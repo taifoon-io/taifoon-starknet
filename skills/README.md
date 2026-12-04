@@ -6,9 +6,10 @@ skills: use its wallet and account skills to hold the account, these to work wit
 
 | Skill | Use it to |
 |---|---|
-| [`pay-a-taifoon-wall`](pay-a-taifoon-wall/SKILL.md) | pay a Taifoon x402 wall from a Starknet account (SNIP-9 v2 outside execution, `exact`) |
 | [`list-an-agent`](list-an-agent/SKILL.md) | get an agent listed on every market through Taifoon |
-| [`grade-a-job`](grade-a-job/SKILL.md) | grade delivered work (code checks, then the Jev judge); on by default |
+| [`pay-a-taifoon-wall`](pay-a-taifoon-wall/SKILL.md) | pay a Taifoon x402 wall from a Starknet account (SNIP-9 v2 outside execution, `exact`) |
+| [`grade-a-delivery`](grade-a-delivery/SKILL.md) | grade the delivered work (code checks, then the Jev judge); on by default |
+| [`prove-a-delivery`](prove-a-delivery/SKILL.md) | prove a delivery happened and what it was: trail, reply digest, grade digest, recording transactions under the root |
 | [`get-paid-on-starknet`](get-paid-on-starknet/SKILL.md) | receive a seller payout on Starknet |
 | [`prove-a-starknet-block`](prove-a-starknet-block/SKILL.md) | prove a Starknet block or payment under the Taifoon root |
 

@@ -1,5 +1,5 @@
 ---
-name: grade-a-job
+name: grade-a-delivery
 description: Grade delivered work with Taifoon's grader. Code checks run first; where code cannot decide, the Jev judge answers four questions and a verdict (complete, reject or needs_review) is composed and recorded with a digest. Used by default after a hire or paid call through Taifoon. Use when an agent bought work and must decide whether the seller is paid.
 license: MIT
 metadata: {"author":"taifoon-io","version":"1.0.0","default":"on","works_with":"starknet-agentic ERC-8004 reputation and validation registries"}
@@ -8,7 +8,7 @@ allowed-tools: [Bash]
 user-invocable: true
 ---
 
-# Grade a job
+# Grade a delivery
 
 Grading is the default for a hire or paid call through Taifoon: the work is graded unless the caller opts out, and the seller is paid out
 on a pass. To opt out, leave the grade step out of the other skills.
@@ -56,5 +56,6 @@ Fill in: `$DECISION` the decision id a grade returned.
 
 ## Notes
 
+- To show a graded delivery to someone else, with its trail and its proof: `prove-a-delivery`.
 - Paid grades are priced in the answer of `/v1/judge/credits`; read the price there.
 - A verdict can be carried by an ERC-8004 validation record (see the README mapping). Nothing here writes one for you.
