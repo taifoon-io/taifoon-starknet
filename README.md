@@ -43,6 +43,8 @@ Output of `npx @taifoon/starknet terms` and `proof`, read 4 December 2026:
 # terms
 {
   "network": "starknet:SN_MAIN",
+  "open": false,
+  "reason": "starknet_rail_off",
   "accepts": [],
   "read": "https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query"
 }
@@ -74,7 +76,7 @@ Output of `npx @taifoon/starknet terms` and `proof`, read 4 December 2026:
   },
   "clock": {
     "status": "collecting",
-    "ours": 18985197,
+    "ours": 18985426,
     "block_time_s": 2
   }
 }
@@ -143,8 +145,8 @@ Output, read 4 December 2026:
 {
   "network": "starknet:SN_SEPOLIA (the contract is not yet on mainnet)",
   "contract": "0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80",
-  "read_at": "2026-12-04T14:44:34.715Z",
-  "block": 19134729,
+  "read_at": "2026-12-04T14:51:03.188Z",
+  "block": 19134966,
   "per_claim_cap": "5000000",
   "per_day_cap": "1000000000",
   "paused": false,
