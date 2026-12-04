@@ -20,18 +20,22 @@ A graded job's decision carries a digest (`grade-a-job`); the proof here shows t
 
 ## Steps
 
+<!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
+
 1. The root now, and the chains it includes.
    ```sh
-   curl -s https://coord.taifoon.dev/v1/root
+   curl -fsS https://coord.taifoon.dev/v1/root
    ```
 2. The sibling path from one Starknet block to the root (chain id `1000007`).
    ```sh
-   curl -s https://coord.taifoon.dev/v1/root/proof/1000007/<block>
-   npx @taifoon/cli starknet prove <block>
+   curl -fsS https://coord.taifoon.dev/v1/root/proof/1000007/$BLOCK
+   npx @taifoon/cli starknet prove $BLOCK
    ```
    A block the root does not hold answers `proven: false` (or 404 with a reason); that is the answer, not an error to retry.
 3. A transaction: its receipt, decoded transfers and proof together.
    ```sh
-   node demo/pay-flow.mjs trace 0xTX_HASH
-   curl -s https://coord.taifoon.dev/v1/chain/1000007/tx/0xTX_HASH/receipt
+   node demo/pay-flow.mjs trace $TX
+   curl -fsS https://coord.taifoon.dev/v1/chain/1000007/tx/$TX/receipt
    ```
+
+Fill in: `$BLOCK` a Starknet block number; `$TX` a Starknet transaction hash (a settlement, a payout).

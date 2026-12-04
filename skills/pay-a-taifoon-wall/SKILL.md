@@ -24,29 +24,32 @@ user-invocable: true
 
 ## Steps
 
+<!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
+
 ```sh
 npm install                                                    # in this repo; installs @taifoon/cli
 ```
 
-1. Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `reason: network_not_listed` means it does not yet.
+1. Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `ok: false` with a `reason` (such as `network_not_offered`) means it does not yet.
    ```sh
    node demo/pay-flow.mjs quote data.onchain_query
-   curl -s https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query
-   curl -s https://coord.taifoon.dev/v1/x402/starknet/facilitator/supported     # the facilitator's kinds and tokens
+   curl -fsS https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query
+   curl -fsS https://coord.taifoon.dev/v1/x402/starknet/facilitator/supported   # the facilitator's kinds and tokens
    ```
-2. Build the typed data your account signs (unsigned; nothing is signed or sent here).
+2. Build the typed data your account signs (unsigned; nothing is signed or sent here). Where the wall does not take Starknet yet, the answer is `ok: false` with its reason.
    ```sh
-   node demo/pay-flow.mjs plan data.onchain_query 0xYOUR_ACCOUNT
+   node demo/pay-flow.mjs plan data.onchain_query $ACCOUNT
    ```
-3. Sign `typed_data` with your account's own signer (`account.signMessage(plan.typed_data)` in starknet.js; with a session-account, the session key signs).
+3. Sign `typed_data` with your account's own signer (`account.signMessage(plan.typed_data)` in starknet.js; with a session-account, the session key signs). CI stops here, at the unsigned plan.
 4. Build the `PAYMENT-SIGNATURE` header and call the wall. `starknet.header(plan, signature)` from `@taifoon/cli/starknet` returns `{ header, request }`; send `request` with the header.
 5. Check the settlement and its finality once the facilitator has submitted it.
    ```sh
-   node demo/pay-flow.mjs trace 0xTX_HASH
-   curl -s https://coord.taifoon.dev/v1/x402/starknet/settlement/0xTX_HASH
+   node demo/pay-flow.mjs trace $TX
+   curl -fsS https://coord.taifoon.dev/v1/x402/starknet/settlement/$TX
    ```
-
 6. Grade the delivery (default; skip it to opt out). See `grade-a-job`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment.
+
+Fill in: `$ACCOUNT` your Starknet account address; `$TX` a Starknet transaction hash (a settlement, a payout).
 
 ## Notes
 

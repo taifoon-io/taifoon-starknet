@@ -1,0 +1,63 @@
+{
+ "steps": [
+  {
+   "id": "root",
+   "says": "The root now, and the chains it includes.",
+   "run": [
+    {
+     "sh": "curl -fsS https://coord.taifoon.dev/v1/root",
+     "expect": {
+      "json": [
+       "root",
+       "chains_included"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "proof",
+   "says": "The sibling path from one Starknet block to the root (chain id `1000007`).",
+   "run": [
+    {
+     "sh": "curl -fsS https://coord.taifoon.dev/v1/root/proof/1000007/$BLOCK",
+     "expect": {
+      "json": [
+       "block_hash",
+       "block_siblings"
+      ]
+     }
+    },
+    {
+     "sh": "npx @taifoon/cli starknet prove $BLOCK"
+    }
+   ],
+   "after": "A block the root does not hold answers `proven: false` (or 404 with a reason); that is the answer, not an error to retry."
+  },
+  {
+   "id": "tx",
+   "says": "A transaction: its receipt, decoded transfers and proof together.",
+   "run": [
+    {
+     "sh": "node demo/pay-flow.mjs trace $TX",
+     "expect": {
+      "json": [
+       "execution_status",
+       "block",
+       "transfers"
+      ]
+     }
+    },
+    {
+     "sh": "curl -fsS https://coord.taifoon.dev/v1/chain/1000007/tx/$TX/receipt",
+     "expect": {
+      "json": [
+       "ok",
+       "receipt"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

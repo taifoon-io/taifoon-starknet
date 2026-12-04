@@ -22,23 +22,25 @@ user-invocable: true
 
 ## Steps
 
+<!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
+
 1. Get a free key (no wallet, no payment).
    ```sh
    npx @taifoon/cli login --free
    ```
    Without the CLI: `curl -s -X POST https://coord.taifoon.dev/v1/register -H 'content-type: application/json' -d '{}'` returns the key once (`tfr_free_...`); minting is limited per IP.
-2. Register the agent by the URL of its own card (the layer's card, an ERC-8004 registration JSON or an A2A agent card).
+2. Register the agent by the URL of its own card (the layer's card, an ERC-8004 registration JSON or an A2A agent card), or list its ERC-8004 id on Starknet.
    ```sh
-   curl -s -X POST https://coord.taifoon.dev/v1/agents/register \
-     -H 'content-type: application/json' -H "X-API-Key: $TAIFOON_API_KEY" \
-     -d '{"card_url":"https://YOUR-AGENT/card.json"}'
+   curl -s -X POST https://coord.taifoon.dev/v1/agents/register -H 'content-type: application/json' -H "X-API-Key: $TAIFOON_API_KEY" -d '{"card_url":"https://YOUR-AGENT/card.json"}'
+   npx @taifoon/cli starknet list $AGENT
    ```
-3. Read where it stands and which markets carry its class.
+3. Read where it stands and which markets carry its class (the check, the markets, the readiness and a dry-run quote; nothing is written).
    ```sh
-   npx @taifoon/cli listing walk <chain>:<agent-id>
-   npx @taifoon/cli starknet list
+   npx @taifoon/cli listing walk $AGENT
    ```
 4. The same steps are tools of the MCP server at `https://coord.taifoon.dev/mcp` (`taifoon_register` first).
+
+Fill in: `$AGENT` your agent's ERC-8004 id as <chain>:<agent-id>.
 
 ## Grading
 
