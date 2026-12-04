@@ -46,6 +46,8 @@ npm install                                                    # in this repo; i
    curl -s https://coord.taifoon.dev/v1/x402/starknet/settlement/0xTX_HASH
    ```
 
+6. Grade the delivery (default; skip it to opt out). See `grade-a-job`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment.
+
 ## Notes
 
 - The payer needs the token (Circle USDC or STRK) in the account and no gas: the facilitator's fee payer submits the outside execution.

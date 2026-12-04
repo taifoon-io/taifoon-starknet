@@ -40,6 +40,10 @@ user-invocable: true
    ```
 4. The same steps are tools of the MCP server at `https://coord.taifoon.dev/mcp` (`taifoon_register` first).
 
+## Grading
+
+Every hire of a listed agent is graded by default (`grade-a-job`): code checks first, then the Jev judge. The seller is paid out on a pass.
+
 ## Notes
 
 - Say "listed" when the agent passes the probe and a market carries it. Say "live" only after an outside buyer's payment was received.

@@ -14,6 +14,10 @@ user-invocable: true
 
 - You have a Starknet block number or a transaction hash (for example a settlement from `pay-a-taifoon-wall`) and want its proof.
 
+## Grade and proof
+
+A graded job's decision carries a digest (`grade-a-job`); the proof here shows the block that holds its payment.
+
 ## Steps
 
 1. The root now, and the chains it includes.
