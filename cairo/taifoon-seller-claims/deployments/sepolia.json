@@ -1,0 +1,86 @@
+{
+ "network": "starknet:SN_SEPOLIA",
+ "at": "2026-12-03",
+ "account": "0x067f986dc05b9cae6a22935de1a02a1a50b0ba08238296e079b7f2d29e6b935c",
+ "class_hash": "0x035fa49ab62cd0555a2f395ee3124267d14f2b3d8c21b3536ed7deb338dedaff",
+ "compiled_class_hash": "0x01038e34d0c0d82255ab6bbaff92a1a0154cac8b26f88085da8c7adf32779628",
+ "built_with": {
+  "repo": "taifoon-io/taifoon-agents",
+  "path": "protocols/ours/seller-claims-starknet",
+  "commit": "cdcc2e4b5fbc412f32c90a14c3875ca5fa8e8867",
+  "scarb": "2.22.0",
+  "cairo": "2.22.0",
+  "sierra": "1.10.0",
+  "profile": "dev",
+  "sierra_sha256": "2c5d13ac4991b383165fee337a647ef1d58062088fbc01f9b5b1aba77dc8cca7",
+  "casm_sha256": "ec99d42c1fe8438268b93b86ff3ce8a952316d1ca66a0d6278c2a5d38e678c76"
+ },
+ "address": "0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80",
+ "salt": "0x546169666f6f6e53656c6c6572436c61696d73",
+ "udc": "0x02ceed65a4bd731034c01113685c831b01c15d7d432f71afb1cf1634b53a2125",
+ "token": {
+  "symbol": "STRK",
+  "address": "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d"
+ },
+ "root_signer": "0xc2a4c3ba31eddaf24f175a36b58f24091a5d684c",
+ "root_signer_key": "keccak256(\"taifoon/seller-claims/devnet-rehearsal-signer\") mod n (public test scalar)",
+ "constructor": {
+  "owner": "0x067f986dc05b9cae6a22935de1a02a1a50b0ba08238296e079b7f2d29e6b935c",
+  "token": "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
+  "funds_from": "0x067f986dc05b9cae6a22935de1a02a1a50b0ba08238296e079b7f2d29e6b935c",
+  "signer": "0xc2a4c3ba31eddaf24f175a36b58f24091a5d684c",
+  "per_claim_units": 5000000,
+  "per_day_units": 1000000000,
+  "chain_hash": "0xc740b9bd00ec58682040f6e3d48059757852833c541ce1a4d6b0e6307feee4a9"
+ },
+ "approve_units": "1000000000",
+ "txs": {
+  "deploy_account": "0x5bfcf357d6635860fbce7273ffe17f260239b655f9b57357bddfe5d2b28a11e",
+  "declare": "0x19df4bc2ce9f8de98d0603f3e3cd17eefc63ffe3d9b75e204f429bb7c953ba6",
+  "deploy": "0x7bc12ef4231087cdde6e8cfbe1bb3879702bf493952ce92b56c14e67bf3170c",
+  "approve": "0x5dc7fcc212fc1cbf261a40e2e107b5030572bbf756dbc2baec57e98c6db5923",
+  "claim": "0x58235b885e63f93c72517162bdf017240ab0f04d7d4b9b4a0ac87a8d2d63ed4"
+ },
+ "gas_used": {
+  "declare": {
+   "l1_gas": 0,
+   "l2_gas": 1136484120,
+   "l1_data_gas": 192
+  },
+  "deploy": {
+   "l1_gas": 0,
+   "l2_gas": 25058999,
+   "l1_data_gas": 1184
+  },
+  "approve": {
+   "l1_gas": 0,
+   "l2_gas": 17625950,
+   "l1_data_gas": 192
+  },
+  "claim": {
+   "l1_gas": 0,
+   "l2_gas": 45273800,
+   "l1_data_gas": 1312
+  }
+ },
+ "root": {
+  "root": "0xd732056bf71475a5ea79c803b7d3f2db3dcebf753981f613889c75b75e6d0e4c",
+  "epoch": 1,
+  "total": "5000",
+  "fromBlock": 1,
+  "toBlock": 19080726
+ },
+ "claim": {
+  "payee": "0x03b24d7e6eeeff17808b1d3e62224f56f34aa4ccf68f9879501cf3cb982e0093",
+  "cumulative": "3000",
+  "proof": [
+   "0xa712d2d587d3cfc4ce42908be758bbb7d452cfe27b825165133a742b83848bb1"
+  ],
+  "transfer": {
+   "from": "0x067f986dc05b9cae6a22935de1a02a1a50b0ba08238296e079b7f2d29e6b935c",
+   "to": "0x03b24d7e6eeeff17808b1d3e62224f56f34aa4ccf68f9879501cf3cb982e0093",
+   "amount": "3000"
+  }
+ },
+ "allowance_after": "1000000000"
+}
