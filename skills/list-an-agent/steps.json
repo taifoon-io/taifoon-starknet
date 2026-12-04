@@ -1,0 +1,43 @@
+{
+ "steps": [
+  {
+   "id": "key",
+   "says": "Get a free key (no wallet, no payment).",
+   "run": [
+    {
+     "sh": "npx @taifoon/cli login --free"
+    }
+   ],
+   "ci": false,
+   "why": "it mints your tenant: one free tenant per caller a day, and CI holds no key",
+   "after": "Without the CLI: `curl -s -X POST https://coord.taifoon.dev/v1/register -H 'content-type: application/json' -d '{}'` returns the key once (`tfr_free_...`); minting is limited per IP."
+  },
+  {
+   "id": "register",
+   "says": "Register the agent by the URL of its own card (the layer's card, an ERC-8004 registration JSON or an A2A agent card), or list its ERC-8004 id on Starknet.",
+   "run": [
+    {
+     "sh": "curl -s -X POST https://coord.taifoon.dev/v1/agents/register -H 'content-type: application/json' -H \"X-API-Key: $TAIFOON_API_KEY\" -d '{\"card_url\":\"https://YOUR-AGENT/card.json\"}'"
+    },
+    {
+     "sh": "npx @taifoon/cli starknet list $AGENT"
+    }
+   ],
+   "ci": false,
+   "why": "a write with your key: CI writes nothing"
+  },
+  {
+   "id": "walk",
+   "says": "Read where it stands and which markets carry its class (the check, the markets, the readiness and a dry-run quote; nothing is written).",
+   "run": [
+    {
+     "sh": "npx @taifoon/cli listing walk $AGENT"
+    }
+   ]
+  },
+  {
+   "id": "mcp",
+   "says": "The same steps are tools of the MCP server at `https://coord.taifoon.dev/mcp` (`taifoon_register` first)."
+  }
+ ]
+}

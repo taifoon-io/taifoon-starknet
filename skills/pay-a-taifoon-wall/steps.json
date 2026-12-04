@@ -1,0 +1,92 @@
+{
+ "pre": "```sh\nnpm install                                                    # in this repo; installs @taifoon/cli\n```",
+ "steps": [
+  {
+   "id": "terms",
+   "says": "Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `ok: false` with a `reason` (such as `network_not_offered`) means it does not yet.",
+   "run": [
+    {
+     "sh": "node demo/pay-flow.mjs quote data.onchain_query",
+     "expect": {
+      "json": [
+       "ok"
+      ]
+     }
+    },
+    {
+     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query",
+     "expect": {
+      "json": [
+       "ok",
+       "open",
+       "accepts"
+      ]
+     }
+    },
+    {
+     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/facilitator/supported",
+     "note": "the facilitator's kinds and tokens",
+     "expect": {
+      "json": [
+       "kinds"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "says": "Build the typed data your account signs (unsigned; nothing is signed or sent here). Where the wall does not take Starknet yet, the answer is `ok: false` with its reason.",
+   "run": [
+    {
+     "sh": "node demo/pay-flow.mjs plan data.onchain_query $ACCOUNT",
+     "expect": {
+      "json": [
+       "ok"
+      ],
+      "ok_has": [
+       "typed_data"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "sign",
+   "says": "Sign `typed_data` with your account's own signer (`account.signMessage(plan.typed_data)` in starknet.js; with a session-account, the session key signs). CI stops here, at the unsigned plan."
+  },
+  {
+   "id": "call",
+   "says": "Build the `PAYMENT-SIGNATURE` header and call the wall. `starknet.header(plan, signature)` from `@taifoon/cli/starknet` returns `{ header, request }`; send `request` with the header."
+  },
+  {
+   "id": "settlement",
+   "says": "Check the settlement and its finality once the facilitator has submitted it.",
+   "run": [
+    {
+     "sh": "node demo/pay-flow.mjs trace $TX",
+     "expect": {
+      "json": [
+       "execution_status",
+       "block",
+       "transfers"
+      ]
+     }
+    },
+    {
+     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/settlement/$TX",
+     "expect": {
+      "json": [
+       "ok",
+       "execution_status"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "grade",
+   "says": "Grade the delivery (default; skip it to opt out). See `grade-a-job`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment."
+  }
+ ]
+}

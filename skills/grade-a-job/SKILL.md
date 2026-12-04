@@ -26,26 +26,33 @@ on a pass. To opt out, leave the grade step out of the other skills.
 
 ## Steps
 
-1. Get a free key (`npx @taifoon/cli login --free`) and read your grades: three are free per key.
+<!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
+
+1. Get a free key (`npx @taifoon/cli login --free`) and read your grades: three are free per key. Without a key the answer is the caller's own allowance.
    ```sh
-   curl -s https://coord.taifoon.dev/v1/judge/credits -H "X-API-Key: $TAIFOON_API_KEY"
+   curl -fsS https://coord.taifoon.dev/v1/judge/credits -H "X-API-Key: $TAIFOON_API_KEY"
    ```
 2. Grade a delivery. Send the handshake id or job id of the hire (`POST /v1/jev/grade` is the same call as `POST /v1/judge/compose`).
    ```sh
-   curl -s -X POST https://coord.taifoon.dev/v1/judge/compose -H 'content-type: application/json' -H "X-API-Key: $TAIFOON_API_KEY" \
-     -d '{"handshake_id":"hs_..."}'
+   curl -s -X POST https://coord.taifoon.dev/v1/judge/compose -H 'content-type: application/json' -H "X-API-Key: $TAIFOON_API_KEY" -d '{"handshake_id":"hs_..."}'
    ```
    In MCP: `taifoon_grade` with `action: "compose"` and `handshake_id` (or `job_id` and `chain_id`). A demand with a class that has no code check: `POST /v1/demands/{id}/grade`.
 3. Read the verdict, then the decision it recorded.
    ```sh
-   curl -s https://coord.taifoon.dev/v1/judge/decisions/<decision_id>
+   curl -fsS https://coord.taifoon.dev/v1/judge/decisions/$DECISION
    ```
    `complete` releases, `reject` refunds or ends the job failed, `needs_review` leaves it standing.
 4. Out of grades: top up blocks of three. With no key yet, the unsigned USDC transfer on Base that buys one and the message to claim a key come from:
    ```sh
-   curl -s https://coord.taifoon.dev/v1/judge/credits/key
+   curl -fsS https://coord.taifoon.dev/v1/judge/credits/key
    ```
-5. To see grades already made across the layer: `GET https://coord.taifoon.dev/v1/deliveries/grades` and `GET https://coord.taifoon.dev/v1/jev/jobs`.
+5. To see grades already made across the layer:
+   ```sh
+   curl -fsS https://coord.taifoon.dev/v1/deliveries/grades
+   curl -fsS https://coord.taifoon.dev/v1/jev/jobs
+   ```
+
+Fill in: `$DECISION` the decision id a grade returned.
 
 ## Notes
 

@@ -16,3 +16,7 @@ Grading is the default: a hire or paid call through Taifoon is graded unless the
 
 Each skill calls the scripts in this repo (`demo/pay-flow.mjs`) or the public [`@taifoon/cli`](https://github.com/taifoon-io/cli).
 Nothing here holds a key or sends a transaction.
+
+Each skill's steps live in its `steps.json`: its SKILL.md is written from that list (`node skills/run.mjs --render`), and CI runs it
+against the live endpoints every day and on every change (`.github/workflows/skills.yml`, one job per skill; `node skills/run.mjs <skill>` locally).
+A step that writes, spends or signs is shown and named, not run.

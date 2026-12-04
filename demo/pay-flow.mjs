@@ -5,6 +5,7 @@
 //   node demo/pay-flow.mjs quote <wall-class>      the wall's 402 terms on Starknet (asset, amount, payTo, extra.feePayer)
 //   node demo/pay-flow.mjs plan <wall-class> <your-account>   the SNIP-12 typed data your account signs (unsigned)
 //   node demo/pay-flow.mjs trace <tx-hash>         the receipt on Starknet, its decoded transfers, and its proof under the Taifoon root
+//   node demo/pay-flow.mjs latest [depth]          a recent block (depth blocks under the tip, default 50) and its first transaction, to prove or trace
 import { starknet } from '@taifoon/cli/starknet';
 
 const RPC = process.env.STARKNET_RPC ?? 'https://starknet-rpc.publicnode.com';
@@ -22,6 +23,11 @@ async function rpc(method, params) {
 }
 
 const steps = {
+  async latest(depth = '50') {
+    const n = Number(await rpc('starknet_blockNumber', [])) - Number(depth);
+    const b = await rpc('starknet_getBlockWithTxHashes', [{ block_number: n }]);
+    return { block: b.block_number, tx: b.transactions?.[0] ?? null };
+  },
   async account(addr = PAYEE) {
     const [classHash, nonce] = await Promise.all([rpc('starknet_getClassHashAt', ['latest', addr]), rpc('starknet_getNonce', ['latest', addr])]);
     return { address: addr, class_hash: classHash, nonce: BigInt(nonce).toString(), source: 'cairo/openzeppelin-v3.0.0 (EthAccountUpgradeable) when class_hash is 0xb5bcc16b…3d7c' };
@@ -43,5 +49,5 @@ const steps = {
 };
 
 const [step, ...args] = process.argv.slice(2);
-if (!steps[step]) { console.error('steps: account | quote | plan | trace (see the top of this file)'); process.exit(2); }
+if (!steps[step]) { console.error('steps: latest | account | quote | plan | trace (see the top of this file)'); process.exit(2); }
 console.log(JSON.stringify(await steps[step](...args), (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2));
