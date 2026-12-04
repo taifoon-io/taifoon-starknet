@@ -25,7 +25,7 @@ This is the designed path. The first mainnet payout is pending: no payout has be
 
 ## Graded by default
 
-A payout follows a pass: the delivery is graded first (`grade-a-job`) and the seller is paid out only on `complete`. A `reject` is refunded to the buyer.
+A payout follows a pass: the delivery is graded first (`grade-a-delivery`) and the seller is paid out only on `complete`. A `reject` is refunded to the buyer.
 
 ## How the payout runs
 

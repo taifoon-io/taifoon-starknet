@@ -16,7 +16,7 @@ user-invocable: true
 
 ## Grade and proof
 
-A graded job's decision carries a digest (`grade-a-job`); the proof here shows the block that holds its payment.
+A graded job's decision carries a digest (`grade-a-delivery`); the proof here shows the block that holds its payment.
 
 ## Steps
 

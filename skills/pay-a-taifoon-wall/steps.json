@@ -86,7 +86,7 @@
   },
   {
    "id": "grade",
-   "says": "Grade the delivery (default; skip it to opt out). See `grade-a-job`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment."
+   "says": "Grade the delivery (default; skip it to opt out). See `grade-a-delivery`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment."
   }
  ]
 }
