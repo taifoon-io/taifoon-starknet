@@ -23,6 +23,10 @@ This is the designed path. The first mainnet payout is pending: no payout has be
 - To pay a wall: use `pay-a-taifoon-wall`.
 - Money held in custody that nobody has claimed is asked for at info@taifoon.io; it is never released from a client.
 
+## Graded by default
+
+A payout follows a pass: the delivery is graded first (`grade-a-job`) and the seller is paid out only on `complete`. A `reject` is refunded to the buyer.
+
 ## How the payout runs
 
 1. Taifoon's account signs a SNIP-9 outside execution holding one `transfer(your_account, amount)`.
