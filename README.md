@@ -146,7 +146,7 @@ transaction.
 | Project | What it gives an agent | How Taifoon uses it |
 |---|---|---|
 | [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) (Keep Starknet Strange) | ERC-8004 identity, reputation and validation registries, a session-key account, agent skills | We read its registry agents and list them on our markets. Our skills follow its format. SNIP-9 on its agent account is [issue #633](https://github.com/keep-starknet-strange/starknet-agentic/issues/633). |
-| [AVNU paymaster](https://docs.out.avnu.fi/) (SNIP-29) | Gas paid in USDC instead of STRK | Can sponsor the gas when a seller submits its payout. |
+| [AVNU paymaster](https://github.com/avnu-labs/paymaster) (SNIP-29) | Gas paid in USDC instead of STRK | Can sponsor the gas when a seller submits its payout. |
 | [Starkzap](https://github.com/keep-starknet-strange/starkzap) | Starknet's TypeScript SDK, with paymaster support | The client library an agent can use to build and sign its payment. |
 | [OpenZeppelin Cairo accounts](https://github.com/OpenZeppelin/cairo-contracts) | Audited accounts with SNIP-9 outside execution | The payee and the house buyer are OpenZeppelin accounts. Their source is in `cairo/`. |
 | [x402 `exact` scheme for Starknet](https://github.com/coinbase/x402) | One signed transfer per call, no account needed on the seller's side | Our walls answer a 402 with Starknet terms and settle the signed SNIP-9 message. |
