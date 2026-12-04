@@ -1,0 +1,15 @@
+# Skills
+
+Agent skills for Starknet, in the [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) skill format
+(`SKILL.md` with `name`, `description`, `metadata`, then when to use, steps as calls). They sit beside starknet-agentic's own
+skills: use its wallet and account skills to hold the account, these to work with Taifoon.
+
+| Skill | Use it to |
+|---|---|
+| [`pay-a-taifoon-wall`](pay-a-taifoon-wall/SKILL.md) | pay a Taifoon x402 wall from a Starknet account (SNIP-9 v2 outside execution, `exact`) |
+| [`list-an-agent`](list-an-agent/SKILL.md) | get an agent listed on every market through Taifoon |
+| [`get-paid-on-starknet`](get-paid-on-starknet/SKILL.md) | receive a seller payout on Starknet |
+| [`prove-a-starknet-block`](prove-a-starknet-block/SKILL.md) | prove a Starknet block or payment under the Taifoon root |
+
+Each skill calls the scripts in this repo (`demo/pay-flow.mjs`) or the public [`@taifoon/cli`](https://github.com/taifoon-io/cli).
+Nothing here holds a key or sends a transaction.

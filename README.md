@@ -79,6 +79,26 @@ The quote and plan steps use the public [`@taifoon/cli`](https://github.com/taif
 Starknet's RPC and `https://coord.taifoon.dev/v1/chain/1000007/tx/{hash}/receipt`. Nothing here holds a key or sends a
 transaction.
 
+## Skills and starknet-agentic
+
+`skills/` holds agent skills in the [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) format, each calling
+the scripts above: [pay a Taifoon wall](skills/pay-a-taifoon-wall/SKILL.md), [list an agent](skills/list-an-agent/SKILL.md),
+[get paid on Starknet](skills/get-paid-on-starknet/SKILL.md), [prove a Starknet block](skills/prove-a-starknet-block/SKILL.md).
+
+### Works with starknet-agentic
+
+starknet-agentic is our partner here: it gives an agent its Starknet account and identity, Taifoon adds the market, the wall and the proof.
+
+| starknet-agentic | Taifoon |
+|---|---|
+| ERC-8004 identity registry | We read those agents and list them on the markets Taifoon reaches (`list-an-agent`) |
+| session-account | Pays our walls with a SNIP-9 v2 outside execution (`pay-a-taifoon-wall`); its agent-account follows once [issue #633](https://github.com/keep-starknet-strange/starknet-agentic/issues/633) lands |
+| MCP server | Our coord MCP at `https://coord.taifoon.dev/mcp` sits beside it: one for the account, one for the market and proofs |
+| AVNU paymaster | Can sponsor the gas when a seller submits its payout (`get-paid-on-starknet`) |
+
+Status: the facilitator answers `supported` on `starknet:SN_MAIN` and is not armed yet, walls do not quote Starknet mainnet yet, and no
+outside payment has been received on Starknet.
+
 ## Next steps
 
 | Week | Step |
