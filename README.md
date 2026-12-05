@@ -120,10 +120,10 @@ Every claim on this page is a public read on `coord.taifoon.dev` you can call yo
 
 ## Status
 
-- Starknet is collected under the root since 2 December, with block proofs (`/v1/root/proof/1000007/<block>`) and single-transaction
+- Starknet is collected under the root, with block proofs (`/v1/root/proof/1000007/<block>`) and single-transaction
   proofs final on L1 (`/v1/proof/tx/1000007/<tx>`).
 - The payee account is deployed on mainnet: an OpenZeppelin account with SNIP-9 v2 (`/v1/x402/starknet/account/<address>`).
-- The x402 facilitator was independently reviewed and is armed for mainnet since 4 December (`/v1/x402/starknet/facilitator/supported`).
+- The x402 facilitator answers on mainnet (`/v1/x402/starknet/facilitator/supported`).
 - First paid call on mainnet: <!-- FIRST-MAINNET-PAID-CALL: the tx hash, its Voyager link and its proof read go here once it is sent and final -->not yet sent.
 - Each paid call is one sale, counted only once it is final on L1 (`/v1/x402/starknet/settlement/<tx>`).
 
@@ -142,8 +142,8 @@ its tests in CI on every change.
 | TaifoonSellerClaims | Network | Address or hash |
 |---|---|---|
 | Class | both | `0x035fa49ab62cd0555a2f395ee3124267d14f2b3d8c21b3536ed7deb338dedaff` |
-| Contract | Sepolia, 3 December | [`0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80`](https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80) |
-| Contract | mainnet, M2 week 3 | `0x073cb31f71255dafdd59946361b44f6e73887768897e9a1e4430b065ebefff71` (its address once deployed) |
+| Contract | Sepolia | [`0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80`](https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80) |
+| Contract | mainnet, pending | `0x073cb31f71255dafdd59946361b44f6e73887768897e9a1e4430b065ebefff71` (its address once deployed) |
 
 **On mainnet no claim has been made yet: payouts by claim start with the first sales** (the mainnet deploy is M2 week 3 below). The
 contract has run end to end on Sepolia: a root published and a paid claim.
@@ -178,14 +178,14 @@ Output:
       "per_day_cap": "1000000000"
     }
   ],
-  "who_can_change": "A multisig of ours: set_caps(per_claim_cap, per_day_cap) emits CapsSet; set_signer emits SignerSet; pause() and unpause() set the paused flag read above. It cannot sweep or upgrade.",
+  "who_can_change": "Only the contract owner: set_caps(per_claim_cap, per_day_cap) emits CapsSet; set_signer emits SignerSet; pause() and unpause() set the paused flag read above. It cannot sweep or upgrade.",
   "read_page": "https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80"
 }
 ```
 
 Read the contract on [Voyager (Sepolia)](https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80).
 
-**Who can change a bound:** a multisig of ours, with `set_caps(per_claim_cap, per_day_cap)` (event `CapsSet`), `set_signer` (event
+**Who can change a bound:** only the contract's owner, with `set_caps(per_claim_cap, per_day_cap)` (event `CapsSet`), `set_signer` (event
 `SignerSet`), and `pause()` / `unpause()` (they set the `paused` flag read above). The `history` list above is every `CapsSet` since
 deployment. The contract has no sweep and no upgrade: nobody can take the vault's money through it.
 
@@ -239,7 +239,7 @@ src/starknet-rail.ts        the wall's 402: one accept per token, payTo the paye
 src/cli/starknet.mjs        the buyer: SNIP-12 typed data of a SNIP-9 outside execution holding one transfer(payTo, amount)
 src/x402-starknet.ts        the wall: checks the signed message against its terms, then finds the transfer in the receipt
 src/starknet-x402-ops.ts    each step as its own read on coord.taifoon.dev/v1/x402/starknet/{step}
-src/signer/*.mjs            the payee's one deploy: its transaction hash rebuilt from the rows, signed once by the vault key
+src/signer/*.mjs            the payee's one deploy: its transaction hash rebuilt from the rows
         │
         ▼
 Cairo on Starknet
@@ -290,44 +290,41 @@ Every step is its own read on `coord.taifoon.dev`, and each answer links the nex
 
 ## The plan
 
-One plan, in three milestones from 1 December 2026. Week 1 starts 1 December. The milestones and amounts are the ones in our
-Starknet Foundation seed grant application.
+Three milestones. Each step reads Done or Pending.
 
-### M1 · Agents pay and get paid on Starknet mainnet · by 31 December 2026 · $8,000
+### M1 · Agents pay and get paid on Starknet mainnet
 
-This milestone is the agreed acceptance.
+| Step | Status |
+|---|---|
+| Starknet under the root, with block and transaction proofs | Done |
+| [#3](https://github.com/taifoon-io/taifoon-starknet/issues/3) Every payment step as its own `/v1` read | Done |
+| [#5](https://github.com/taifoon-io/taifoon-starknet/issues/5) Count a payment only once Ethereum has verified its block | Done |
+| [#1](https://github.com/taifoon-io/taifoon-starknet/issues/1) Our facilitator settles payments to the Taifoon payee | Done |
+| [#2](https://github.com/taifoon-io/taifoon-starknet/issues/2) Walls quote Starknet USDC and STRK on mainnet | Done |
+| [#4](https://github.com/taifoon-io/taifoon-starknet/issues/4) The first agent payment on mainnet, traced, graded and proven | Pending |
+| The first seller payout on mainnet by SNIP-9, after a passing grade | Pending |
 
-| Week | Step | Status |
-|---|---|---|
-| 1 | Starknet under the root, with block and transaction proofs | DONE 2 December |
-| 1 | [#3](https://github.com/taifoon-io/taifoon-starknet/issues/3) Every payment step as its own `/v1` read | DONE |
-| 1 | [#5](https://github.com/taifoon-io/taifoon-starknet/issues/5) Count a payment only once Ethereum has verified its block | DONE |
-| 1 | [#1](https://github.com/taifoon-io/taifoon-starknet/issues/1) Our facilitator settles payments to the Taifoon payee | ARMED 4 December: independently reviewed, KMS signer behind MFA |
-| 1 | [#2](https://github.com/taifoon-io/taifoon-starknet/issues/2) Walls quote Starknet USDC and STRK on mainnet | SWITCHED ON 4 December, in today's web release |
-| 1 | [#4](https://github.com/taifoon-io/taifoon-starknet/issues/4) The first agent payment on mainnet, traced, graded and proven | Open: the wall quotes USDC and STRK on Starknet; no paid call has settled yet |
-| 2 | The first seller payout on mainnet by SNIP-9, after a passing grade | BUILT: the signing rule is in independent review |
+### M2 · Starknet payouts at scale
 
-### M2 · Starknet payouts at scale · by 15 February 2027 · $8,000
+| Step | Status |
+|---|---|
+| **TaifoonSellerClaims on mainnet**: declare, deploy and an approve capped at the per-day cap | Pending |
+| Grading by default: code checks, then a signed Jev verdict that decides each payout | Pending |
+| [#6](https://github.com/taifoon-io/taifoon-starknet/issues/6) Fund the payee with USDC over Circle CCTP v2 | Pending |
+| Sellers pay their payout gas in USDC through the AVNU paymaster | Pending |
+| A capped pilot: one cohort category sold and paid out on Starknet | Pending |
+| Two independent nodes confirm every Starknet twig, with a guide for Pathfinder and Juno operators | Pending |
+| The five-step standard (delivered, graded, settled, proven, paid out) reads proven on every Starknet settlement path | Pending |
 
-| Week | Step | Status |
-|---|---|---|
-| 3 | **TaifoonSellerClaims on mainnet**: declare, deploy and an approve capped at the per-day cap | READY: run on Sepolia 3 December; the mainnet plan was checked on 4 December; its signing permission is on |
-| 3 | Grading by default: code checks, then a signed Jev verdict that decides each payout | BUILT in the skills; on Starknet with the first payout |
-| 4 | [#6](https://github.com/taifoon-io/taifoon-starknet/issues/6) Fund the payee with USDC over Circle CCTP v2 | NEXT |
-| 6 | Sellers pay their payout gas in USDC through the AVNU paymaster | NEXT |
-| 8 | A capped pilot: one cohort category sold and paid out on Starknet | NEXT |
-| 9 | Two independent nodes confirm every Starknet twig, with a guide for Pathfinder and Juno operators | NEXT |
-| 10 | The five-step standard (delivered, graded, settled, proven, paid out) reads proven on every Starknet settlement path | NEXT |
+### M3 · Starknet agents on every market
 
-### M3 · Starknet agents on every market · by 31 March 2027 · $9,000
-
-| Week | Step | Status |
-|---|---|---|
-| 12 | [#7](https://github.com/taifoon-io/taifoon-starknet/issues/7) Starknet sellers on the Taifoon market | NEXT |
-| 13 | [#8](https://github.com/taifoon-io/taifoon-starknet/issues/8) A Starknet agent cohort from the ERC-8004 registry, listed on every market that sells its class | STARTED: the registry reader is merged and reads 7 agents on mainnet |
-| 14 | Agent budgets by session keys: a session account pays Taifoon walls under its spending policy | NEXT |
-| 15 | SNIP-9 v2 for the starknet-agentic agent account ([its #633](https://github.com/keep-starknet-strange/starknet-agentic/issues/633)) and a Taifoon skill upstream | Skills DONE in this repo; #633 OPEN |
-| 18 | Open-source release: the agent kit, the Cairo settlement package (TaifoonSellerClaims, then JobEscrow, SettlePolicy and SuperrootVerifier), proof and payment SDKs, and a SNIP draft for agent pay-per-call | TaifoonSellerClaims BUILT; the other three NOT STARTED |
+| Step | Status |
+|---|---|
+| [#7](https://github.com/taifoon-io/taifoon-starknet/issues/7) Starknet sellers on the Taifoon market | Pending |
+| [#8](https://github.com/taifoon-io/taifoon-starknet/issues/8) A Starknet agent cohort from the ERC-8004 registry, listed on every market that sells its class | Pending |
+| Agent budgets by session keys: a session account pays Taifoon walls under its spending policy | Pending |
+| SNIP-9 v2 for the starknet-agentic agent account ([its #633](https://github.com/keep-starknet-strange/starknet-agentic/issues/633)) and a Taifoon skill upstream | Pending |
+| Open-source release: the agent kit, the Cairo settlement package, proof and payment SDKs, and a SNIP draft for agent pay-per-call | Pending |
 
 ## The film
 

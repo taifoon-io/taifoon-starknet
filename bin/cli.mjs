@@ -97,7 +97,7 @@ async function bounds() {
     roots_published: events.filter((e) => named(e) === 'RootPublished').length,
     claims_paid: events.filter((e) => named(e) === 'Claimed').length,
     history,
-    who_can_change: 'A multisig of ours: set_caps(per_claim_cap, per_day_cap) emits CapsSet; set_signer emits SignerSet; pause() and unpause() set the paused flag read above. It cannot sweep or upgrade.',
+    who_can_change: 'Only the contract owner: set_caps(per_claim_cap, per_day_cap) emits CapsSet; set_signer emits SignerSet; pause() and unpause() set the paused flag read above. It cannot sweep or upgrade.',
     read_page: `https://sepolia.voyager.online/contract/${CLAIMS}`,
   };
 }

@@ -54,5 +54,5 @@ Fill in: `$ACCOUNT` your Starknet account address; `$TX` a Starknet transaction 
 ## Notes
 
 - The payer needs the token (Circle USDC or STRK) in the account and no gas: the facilitator's fee payer submits the outside execution.
-- The facilitator answers `supported` on `starknet:SN_MAIN` and is not armed yet; no outside payment on Starknet has been received. Treat this path as designed and verified up to the signed plan, not as live.
+- The facilitator answers `supported` on `starknet:SN_MAIN`. No paid call has settled on Starknet yet: the first one is pending.
 - Source of each step: `src/cli/starknet.mjs`, `src/x402-starknet.ts`, `src/starknet-x402-ops.ts`.
