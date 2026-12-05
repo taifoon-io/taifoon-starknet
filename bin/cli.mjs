@@ -7,8 +7,6 @@ const SEPOLIA_RPC = process.env.STARKNET_SEPOLIA_RPC ?? 'https://starknet-sepoli
 const CHAIN = 1000007;
 const DEPLOY_BLOCK = 19080713;
 const WALL = 'data.onchain_query';
-const PROOF_TX = '0x025e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72';
-const SAMPLE_ACCOUNT = '0x02505b611a8b46768596d3ac2a27047c8151dea75f356e28041b5ec8e391a6eb';
 const CLAIMS = '0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80';
 const SEL = {
   caps: '0x150cfd309742b232758f6fd020ab8fe6f527ff8e28e77b90916195cf48db753',
@@ -51,13 +49,21 @@ async function terms() {
   };
 }
 
+/** the transaction to prove: the one you name, else the first one of the newest block accepted on L1 */
+async function proofTx() {
+  if (process.argv[2] === 'proof' && process.argv[3]) return process.argv[3];
+  const b = await rpc(MAIN_RPC, 'starknet_getBlockWithTxHashes', ['l1_accepted']);
+  if (!b.transactions?.length) throw new Error(`proof: block ${b.block_number} carries no transaction; name one: proof <tx>`);
+  return b.transactions[0];
+}
+
 async function proof() {
+  const PROOF_TX = await proofTx();
   const d = await coord(`/v1/proof/tx/${CHAIN}/${PROOF_TX}`);
   const s = await coord(`/v1/x402/starknet/settlement/${PROOF_TX}`);
   const c = await coord(`/v1/clock/${CHAIN}`);
   const b = await coord(`/v1/root/proof/${CHAIN}/${d.block_number}`);
   return {
-    note: 'A real Starknet mainnet transaction (the payee account deploy), proven under the root. A paid-call transaction is shown here once a buyer has paid.',
     tx: PROOF_TX, explorer: `https://voyager.online/tx/${PROOF_TX}`,
     ok: d.ok, block: d.block_number, finalized: d.is_finalized, proven: d.proven, proof_state: d.proof_state, checks: d.checks,
     settlement: { final: s.final, accepted_on_l1: s.accepted_on_l1 },
@@ -97,13 +103,14 @@ async function bounds() {
 }
 
 async function plan() {
-  const from = process.argv[3] ?? SAMPLE_ACCOUNT;
+  const from = process.argv[2] === 'plan' ? process.argv[3] : undefined;
+  if (!from) return { note: 'Name the Starknet account that pays: npx @taifoon/starknet plan 0xYOUR_ACCOUNT. Nothing is signed or sent.' };
   const d = await coord(`/v1/x402/starknet/outside-execution?class=${WALL}&from=${from}`);
   if (!d.ok && d.reason === 'wall_not_open') return { open: false, reason: d.wall_reason ?? d.reason, note: 'The wall takes no Starknet payment right now, so there is nothing to sign. Read its terms for the state.', terms: d.terms };
   if (!d.ok) throw new Error(`outside-execution: ${JSON.stringify(d).slice(0, 160)}`);
   const a = d.accepted;
   return {
-    note: `The SNIP-12 typed data of the SNIP-9 outside execution your account signs (account.signMessage). Nothing is signed or sent here.${process.argv[3] ? '' : ' The payer shown is a sample account; pass your own.'}`,
+    note: `The SNIP-12 typed data of the SNIP-9 outside execution your account signs (account.signMessage). Nothing is signed or sent here.`,
     payer: d.payer, pays: { amount: a.amount, asset: a.asset, payTo: a.payTo, feePayer: a.extra?.feePayer }, typed_data: d.typed_data,
   };
 }
@@ -111,7 +118,7 @@ async function plan() {
 const sections = { terms, proof, bounds, plan };
 const arg = process.argv[2] ?? 'all';
 if (arg === 'help' || arg === '--help' || !(arg === 'all' || sections[arg])) {
-  console.log('npx @taifoon/starknet [all|terms|proof|bounds|plan [your-account]]\n  terms   the live HTTP 402 terms of a wall on Starknet (USDC and STRK)\n  proof   a real Starknet transaction and its proof under the Taifoon root\n  bounds  the payout contract\'s caps, pause state, vault allowance and CapsSet history, read from chain\n  plan    the payment your account would sign; nothing is signed or sent');
+  console.log('npx @taifoon/starknet [all|terms|proof|bounds|plan [your-account]]\n  terms   the live HTTP 402 terms of a wall on Starknet (USDC and STRK)\n  proof [tx]  a Starknet transaction (yours, or one of the newest L1-final block) and its proof under the Taifoon root\n  bounds  the payout contract\'s caps, pause state, vault allowance and CapsSet history, read from chain\n  plan    the payment your account would sign; nothing is signed or sent');
   process.exit(arg === 'help' || arg === '--help' ? 0 : 1);
 }
 for (const name of arg === 'all' ? Object.keys(sections) : [arg]) {

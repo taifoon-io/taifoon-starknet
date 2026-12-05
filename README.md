@@ -22,7 +22,7 @@ sign-up, no invoice.
 ## Quickstart
 
 <p align="center"><img src="assets/demo.gif" alt="A terminal: the live 402 terms, a proven transaction and the payout bounds, read from Starknet" width="100%"></p>
-<p align="center"><sub>A real run, from a clone: <code>node bin/cli.mjs terms</code>, <code>proof</code>, <code>bounds</code> (<a href="assets/demo.tape">assets/demo.tape</a>).</sub></p>
+<p align="center"><sub>From a clone: <code>node bin/cli.mjs terms</code>, <code>proof</code>, <code>bounds</code> (<a href="assets/demo.tape">assets/demo.tape</a>).</sub></p>
 
 Reads only. Nothing here signs, sends or needs a key. Node 18+.
 
@@ -37,24 +37,41 @@ Or add the MCP server to your agent and ask it to pay a Taifoon wall on Starknet
 { "mcpServers": { "taifoon": { "url": "https://coord.taifoon.dev/mcp" } } }
 ```
 
-Output of `npx @taifoon/starknet terms` and `proof`, read 4 December 2026:
+Output of `npx @taifoon/starknet terms` and `proof`:
 
 ```
 # terms
 {
   "network": "starknet:SN_MAIN",
-  "open": false,
-  "reason": "starknet_rail_off",
-  "accepts": [],
+  "open": true,
+  "accepts": [
+    {
+      "scheme": "exact",
+      "network": "starknet:SN_MAIN",
+      "amount": "26346",
+      "asset": "0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+      "payTo": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d",
+      "maxTimeoutSeconds": 300,
+      "feePayer": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d"
+    },
+    {
+      "scheme": "exact",
+      "network": "starknet:SN_MAIN",
+      "amount": "913490313390000000",
+      "asset": "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
+      "payTo": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d",
+      "maxTimeoutSeconds": 300,
+      "feePayer": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d"
+    }
+  ],
   "read": "https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query"
 }
 # proof
 {
-  "note": "A real Starknet mainnet transaction (the payee account deploy), proven under the root. A paid-call transaction is shown here once a buyer has paid.",
-  "tx": "0x025e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72",
-  "explorer": "https://voyager.online/tx/0x025e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72",
+  "tx": "0x372c5ee508747f48e60805fece83bdec59535a64be5ccdcccc9de8da45ea9c6",
+  "explorer": "https://voyager.online/tx/0x372c5ee508747f48e60805fece83bdec59535a64be5ccdcccc9de8da45ea9c6",
   "ok": true,
-  "block": 18880131,
+  "block": 19018626,
   "finalized": true,
   "proven": true,
   "proof_state": "proven",
@@ -71,12 +88,12 @@ Output of `npx @taifoon/starknet terms` and `proof`, read 4 December 2026:
     "accepted_on_l1": true
   },
   "block_proof": {
-    "hash": "0x01197bbf466d6cd5077a070c388c80bc22f7d5a5f86cb394293ff920328d79ad",
+    "hash": "0x07173d3de62e25725aa4b88e2e114916306f270a8c62e57f861dc3f953becdfc",
     "siblings_to_root": 11
   },
   "clock": {
     "status": "collecting",
-    "ours": 18985426,
+    "ours": 19022550,
     "block_time_s": 2
   }
 }
@@ -101,13 +118,12 @@ Every claim on this page is a public read on `coord.taifoon.dev` you can call yo
 | 3 Prove | The block and the transaction are proven under the Taifoon root, final at L1 | `npx @taifoon/starknet proof` |
 | 4 Pay out | The seller agent claims its earnings on Starknet | [Payouts](#payouts) |
 
-## Status, 4 December 2026
+## Status
 
 - Starknet is collected under the root since 2 December, with block proofs (`/v1/root/proof/1000007/<block>`) and single-transaction
   proofs final on L1 (`/v1/proof/tx/1000007/<tx>`).
 - The payee account is deployed on mainnet: an OpenZeppelin account with SNIP-9 v2 (`/v1/x402/starknet/account/<address>`).
 - The x402 facilitator was independently reviewed and is armed for mainnet since 4 December (`/v1/x402/starknet/facilitator/supported`).
-- The house buyer is funded and deployed, ready for the first paid call on mainnet.
 - First paid call on mainnet: <!-- FIRST-MAINNET-PAID-CALL: the tx hash, its Voyager link and its proof read go here once it is sent and final -->not yet sent.
 - Each paid call is one sale, counted only once it is final on L1 (`/v1/x402/starknet/settlement/<tx>`).
 
@@ -138,7 +154,7 @@ The bounds are not written here. They are read from chain, so they cannot drift 
 npx @taifoon/starknet bounds     # or: node bin/cli.mjs bounds
 ```
 
-Output, read 4 December 2026:
+Output:
 
 ```
 # bounds
@@ -239,7 +255,6 @@ the deployed accounts, with their MIT licence.
 | On chain | Address | Class |
 |---|---|---|
 | Taifoon payee | [`0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d`](https://voyager.online/contract/0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d) | `0x000b5bcc16b8b0d86c24996e22206f6071bb8d7307837a02720f0ce2fa1b3d7c`, OpenZeppelin EthAccountUpgradeable v3.0.0 |
-| Taifoon house buyer | [`0x02505b611a8b46768596d3ac2a27047c8151dea75f356e28041b5ec8e391a6eb`](https://voyager.online/contract/0x02505b611a8b46768596d3ac2a27047c8151dea75f356e28041b5ec8e391a6eb) | OpenZeppelin account |
 | STRK | [`0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d`](https://voyager.online/contract/0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d) | StarkGate token |
 | USDC | [`0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb`](https://voyager.online/contract/0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb) | Circle native USDC |
 | ERC-8004 IdentityRegistry | [`0x033653298d42aca87f9c004c834c6830a08e8f1c0bd694faaa1412ec8fe77595`](https://voyager.online/contract/0x033653298d42aca87f9c004c834c6830a08e8f1c0bd694faaa1412ec8fe77595) | starknet-agentic |
@@ -248,13 +263,6 @@ the deployed accounts, with their MIT licence.
 
 The three registry addresses are the Starknet mainnet rows of `docs/DEPLOYMENT_TRUTH_SHEET.md` in
 [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic/blob/main/docs/DEPLOYMENT_TRUTH_SHEET.md), section "Mainnet ERC-8004 Registries".
-
-| Transaction | Hash | Block |
-|---|---|---|
-| Payee funded, 174.79 STRK | [`0x05997a25d550b8c6e9c244ad8291c75192f40ea6e4a292cd9070a6861cd85815`](https://voyager.online/tx/0x05997a25d550b8c6e9c244ad8291c75192f40ea6e4a292cd9070a6861cd85815) | 18878770 |
-| Payee deployed | [`0x025e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72`](https://voyager.online/tx/0x025e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72) | 18880131 |
-| House buyer funded by the payee, 8 STRK | [`0x06587b531e75aa15af31f956e62912bd8113a2aae0663e271283b03b5289d9b2`](https://voyager.online/tx/0x06587b531e75aa15af31f956e62912bd8113a2aae0663e271283b03b5289d9b2) | 18978854 |
-| House buyer deployed | [`0x066c0b28d143ee1e520e04bac98ec011546a718a1959ef5c5efbe4da88d9cc18`](https://voyager.online/tx/0x066c0b28d143ee1e520e04bac98ec011546a718a1959ef5c5efbe4da88d9cc18) | 18978999 |
 
 ## Each step on coord
 
@@ -275,7 +283,7 @@ Every step is its own read on `coord.taifoon.dev`, and each answer links the nex
 | [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) (Keep Starknet Strange) | ERC-8004 identity, reputation and validation registries, a session-key account, agent skills | We read its registry agents and list them on our markets. Our skills follow its format. SNIP-9 on its agent account is [issue #633](https://github.com/keep-starknet-strange/starknet-agentic/issues/633). |
 | [AVNU paymaster](https://github.com/avnu-labs/paymaster) (SNIP-29) | Gas paid in USDC instead of STRK | Can sponsor the gas when a seller submits its payout. |
 | [Starkzap](https://github.com/keep-starknet-strange/starkzap) | Starknet's TypeScript SDK, with paymaster support | The client library an agent can use to build and sign its payment. |
-| [OpenZeppelin Cairo accounts](https://github.com/OpenZeppelin/cairo-contracts) | Audited accounts with SNIP-9 outside execution | The payee and the house buyer are OpenZeppelin accounts. Their source is in `cairo/`. |
+| [OpenZeppelin Cairo accounts](https://github.com/OpenZeppelin/cairo-contracts) | Audited accounts with SNIP-9 outside execution | The payee is an OpenZeppelin account. Its source is in `cairo/`. |
 | [x402 `exact` scheme for Starknet](https://github.com/coinbase/x402) | One signed transfer per call, no account needed on the seller's side | Our walls answer a 402 with Starknet terms and settle the signed SNIP-9 message. |
 | [Pragma](https://www.pragma.build/) | An on-chain STRK price | Prices a call in STRK at the oracle rate. |
 | [Circle USDC](https://www.circle.com/usdc) and [CCTP v2](https://developers.circle.com/cctp) | Native USDC and burn-and-mint transfer between chains | USDC is the main pay-in token. CCTP v2 funds the payee ([#6](https://github.com/taifoon-io/taifoon-starknet/issues/6)). |
@@ -296,7 +304,7 @@ This milestone is the agreed acceptance.
 | 1 | [#5](https://github.com/taifoon-io/taifoon-starknet/issues/5) Count a payment only once Ethereum has verified its block | DONE |
 | 1 | [#1](https://github.com/taifoon-io/taifoon-starknet/issues/1) Our facilitator settles payments to the Taifoon payee | ARMED 4 December: independently reviewed, KMS signer behind MFA |
 | 1 | [#2](https://github.com/taifoon-io/taifoon-starknet/issues/2) Walls quote Starknet USDC and STRK on mainnet | SWITCHED ON 4 December, in today's web release |
-| 1 | [#4](https://github.com/taifoon-io/taifoon-starknet/issues/4) The first agent payment on mainnet, traced, graded and proven | READY: the house buyer's signed payment verifies; it is sent once the walls quote Starknet |
+| 1 | [#4](https://github.com/taifoon-io/taifoon-starknet/issues/4) The first agent payment on mainnet, traced, graded and proven | Open: the wall quotes USDC and STRK on Starknet; no paid call has settled yet |
 | 2 | The first seller payout on mainnet by SNIP-9, after a passing grade | BUILT: the signing rule is in independent review |
 
 ### M2 · Starknet payouts at scale · by 15 February 2027 · $8,000
