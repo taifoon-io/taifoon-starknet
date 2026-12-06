@@ -27,10 +27,8 @@ tokens: {
 	settles: [...("USDC" | "STRK")]
 }
 
-// Where the money lands: an OpenZeppelin EthAccountUpgradeable v3.0.0 account whose key is the Taifoon vault key.
+// Where the money lands: an OpenZeppelin EthAccountUpgradeable v3.0.0 account. Its address is read from the wall's terms.
 payee: {
-	address:    #Felt & "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d"
 	class_hash: #Felt & "0x000b5bcc16b8b0d86c24996e22206f6071bb8d7307837a02720f0ce2fa1b3d7c"
 	cairo:      "cairo/openzeppelin-v3.0.0/packages/presets/src/eth_account.cairo"
-	deployed: {tx: #Felt & "0x25e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72", block: 18880131}
 }
