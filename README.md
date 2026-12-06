@@ -50,18 +50,18 @@ Output of `npx @taifoon/starknet terms` and `proof`:
       "network": "starknet:SN_MAIN",
       "amount": "26346",
       "asset": "0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
-      "payTo": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d",
+      "payTo": "<the Taifoon payee account>",
       "maxTimeoutSeconds": 300,
-      "feePayer": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d"
+      "feePayer": "<the facilitator fee payer>"
     },
     {
       "scheme": "exact",
       "network": "starknet:SN_MAIN",
       "amount": "913490313390000000",
       "asset": "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
-      "payTo": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d",
+      "payTo": "<the Taifoon payee account>",
       "maxTimeoutSeconds": 300,
-      "feePayer": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d"
+      "feePayer": "<the facilitator fee payer>"
     }
   ],
   "read": "https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query"
@@ -143,7 +143,7 @@ its tests in CI on every change.
 |---|---|---|
 | Class | both | `0x035fa49ab62cd0555a2f395ee3124267d14f2b3d8c21b3536ed7deb338dedaff` |
 | Contract | Sepolia | [`0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80`](https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80) |
-| Contract | mainnet, pending | `0x073cb31f71255dafdd59946361b44f6e73887768897e9a1e4430b065ebefff71` (its address once deployed) |
+| Contract | mainnet, pending | published when it is deployed |
 
 **On mainnet no claim has been made yet: payouts by claim start with the first sales** (the mainnet deploy is M2 week 3 below). The
 contract has run end to end on Sepolia: a root published and a paid claim.
@@ -239,7 +239,6 @@ src/starknet-rail.ts        the wall's 402: one accept per token, payTo the paye
 src/cli/starknet.mjs        the buyer: SNIP-12 typed data of a SNIP-9 outside execution holding one transfer(payTo, amount)
 src/x402-starknet.ts        the wall: checks the signed message against its terms, then finds the transfer in the receipt
 src/starknet-x402-ops.ts    each step as its own read on coord.taifoon.dev/v1/x402/starknet/{step}
-src/signer/*.mjs            the payee's one deploy: its transaction hash rebuilt from the rows
         │
         ▼
 Cairo on Starknet
@@ -254,7 +253,7 @@ the deployed accounts, with their MIT licence.
 
 | On chain | Address | Class |
 |---|---|---|
-| Taifoon payee | [`0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d`](https://voyager.online/contract/0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d) | `0x000b5bcc16b8b0d86c24996e22206f6071bb8d7307837a02720f0ce2fa1b3d7c`, OpenZeppelin EthAccountUpgradeable v3.0.0 |
+| Taifoon payee | read through [`GET /v1/x402/starknet/account`](https://coord.taifoon.dev/v1/x402/starknet/account) | `0x000b5bcc16b8b0d86c24996e22206f6071bb8d7307837a02720f0ce2fa1b3d7c`, OpenZeppelin EthAccountUpgradeable v3.0.0 |
 | STRK | [`0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d`](https://voyager.online/contract/0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d) | StarkGate token |
 | USDC | [`0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb`](https://voyager.online/contract/0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb) | Circle native USDC |
 | ERC-8004 IdentityRegistry | [`0x033653298d42aca87f9c004c834c6830a08e8f1c0bd694faaa1412ec8fe77595`](https://voyager.online/contract/0x033653298d42aca87f9c004c834c6830a08e8f1c0bd694faaa1412ec8fe77595) | starknet-agentic |
@@ -270,7 +269,7 @@ Every step is its own read on `coord.taifoon.dev`, and each answer links the nex
 
 | Step | Call it |
 |---|---|
-| The payee account, its class and the Cairo source it matches | [`GET /v1/x402/starknet/account/0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d`](https://coord.taifoon.dev/v1/x402/starknet/account/0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d) |
+| The payee account, its class and the Cairo source it matches | [`GET /v1/x402/starknet/account`](https://coord.taifoon.dev/v1/x402/starknet/account) |
 | The wall's Starknet terms | [`GET /v1/x402/starknet/terms/data.onchain_query`](https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query) |
 | The outside execution your account signs | `GET /v1/x402/starknet/outside-execution?class=data.onchain_query&from=0xYOUR_ACCOUNT` |
 | The check of a signed payment | `POST /v1/x402/starknet/verify` |
@@ -286,7 +285,7 @@ Every step is its own read on `coord.taifoon.dev`, and each answer links the nex
 | [OpenZeppelin Cairo accounts](https://github.com/OpenZeppelin/cairo-contracts) | Audited accounts with SNIP-9 outside execution | The payee is an OpenZeppelin account. Its source is in `cairo/`. |
 | [x402 `exact` scheme for Starknet](https://github.com/coinbase/x402) | One signed transfer per call, no account needed on the seller's side | Our walls answer a 402 with Starknet terms and settle the signed SNIP-9 message. |
 | [Pragma](https://www.pragma.build/) | An on-chain STRK price | Prices a call in STRK at the oracle rate. |
-| [Circle USDC](https://www.circle.com/usdc) and [CCTP v2](https://developers.circle.com/cctp) | Native USDC and burn-and-mint transfer between chains | USDC is the main pay-in token. CCTP v2 funds the payee ([#6](https://github.com/taifoon-io/taifoon-starknet/issues/6)). |
+| [Circle USDC](https://www.circle.com/usdc) and [CCTP v2](https://developers.circle.com/cctp) | Native USDC and burn-and-mint transfer between chains | USDC is the main pay-in token. |
 
 ## The plan
 
@@ -310,7 +309,6 @@ Three milestones. Each step reads Done or Pending.
 |---|---|
 | **TaifoonSellerClaims on mainnet**: declare, deploy and an approve capped at the per-day cap | Pending |
 | Grading by default: code checks, then a signed Jev verdict that decides each payout | Pending |
-| [#6](https://github.com/taifoon-io/taifoon-starknet/issues/6) Fund the payee with USDC over Circle CCTP v2 | Pending |
 | Sellers pay their payout gas in USDC through the AVNU paymaster | Pending |
 | A capped pilot: one cohort category sold and paid out on Starknet | Pending |
 | Two independent nodes confirm every Starknet twig, with a guide for Pathfinder and Juno operators | Pending |
