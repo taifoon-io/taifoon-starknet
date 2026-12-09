@@ -3,7 +3,7 @@
  "steps": [
   {
    "id": "terms",
-   "says": "Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `ok: false` with a `reason` (such as `network_not_offered`) means it does not yet.",
+   "says": "Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `ok: false` with a `reason` (such as `network_not_offered`) means it takes none.",
    "run": [
     {
      "sh": "node demo/pay-flow.mjs quote data.onchain_query",
