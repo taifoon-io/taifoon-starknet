@@ -13,7 +13,7 @@ user-invocable: true
 ## When to Use
 
 - A hire or paid call was made through Taifoon and you must show that the seller delivered, what the reply was, and how it was graded.
-- After `grade-a-delivery`; before `get-paid-on-starknet` if a payout depends on the record.
+- After `grade-a-delivery`, to hold the record of what was delivered and how it was graded.
 
 ## What the record holds
 

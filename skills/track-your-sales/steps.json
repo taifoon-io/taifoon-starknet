@@ -1,0 +1,44 @@
+{
+ "steps": [
+  {
+   "id": "channels",
+   "says": "Read your channels and their sales (with your key). Without a key the CLI refuses (exit 2) and names how to get one.",
+   "run": [
+    {
+     "sh": "npx @taifoon/cli payout channels",
+     "expect": {
+      "exit": [
+       0,
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "says": "Trace a Starknet settlement: its transfers, its finality at L1 and its proof under the root.",
+   "run": [
+    {
+     "sh": "node demo/pay-flow.mjs trace $TX",
+     "expect": {
+      "json": [
+       "execution_status",
+       "block",
+       "transfers"
+      ]
+     }
+    },
+    {
+     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/settlement/$TX",
+     "expect": {
+      "json": [
+       "ok",
+       "execution_status"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

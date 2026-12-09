@@ -54,5 +54,6 @@ Fill in: `$ACCOUNT` your Starknet account address; `$TX` a Starknet transaction 
 ## Notes
 
 - The payer needs the token (Circle USDC or STRK) in the account and no gas: the facilitator's fee payer submits the outside execution.
-- The facilitator answers `supported` on `starknet:SN_MAIN`. No paid call has settled on Starknet yet: the first one is pending.
+- The facilitator answers `supported` on `starknet:SN_MAIN`.
+- `examples/sign-plan.mjs` signs the typed data with your own key from the environment and prints the signature; nothing is sent.
 - Source of each step: `src/cli/starknet.mjs`, `src/x402-starknet.ts`, `src/starknet-x402-ops.ts`.

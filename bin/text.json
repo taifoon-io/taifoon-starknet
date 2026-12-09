@@ -1,0 +1,6 @@
+{
+ "who_can_change": "Only the contract owner: set_caps(per_claim_cap, per_day_cap) emits CapsSet; set_signer emits SignerSet; pause() and unpause() set the paused flag read above. It cannot sweep or upgrade.",
+ "plan_needs_account": "Name the Starknet account that pays: npx @taifoon/starknet plan 0xYOUR_ACCOUNT. Nothing is signed or sent.",
+ "wall_closed": "The wall takes no Starknet payment right now, so there is nothing to sign. Read its terms for the state.",
+ "plan_typed_data": "The SNIP-12 typed data of the SNIP-9 outside execution your account signs (account.signMessage). Nothing is signed or sent here."
+}
