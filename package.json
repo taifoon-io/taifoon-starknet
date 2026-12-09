@@ -1,6 +1,6 @@
 {
   "name": "@taifoon/starknet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Taifoon on Starknet: live x402 USDC and STRK terms, a proven transaction, the seller-claims contract's bounds read from chain, and the plan of a payment. Reads only.",
   "type": "module",
   "bin": { "taifoon-starknet": "bin/cli.mjs" },
