@@ -17,9 +17,8 @@ user-invocable: true
 
 ## When NOT to Use
 
-- The wall does not list Starknet yet (step 1 says so). Nothing can be paid then.
-- The account is starknet-agentic's agent-account: it does not take outside executions until its issue
-  [#633](https://github.com/keep-starknet-strange/starknet-agentic/issues/633) lands. Use a session-account meanwhile.
+- The wall's terms read `open: false` (step 1): it takes no Starknet payment, and nothing can be paid.
+- The account takes no SNIP-9 outside execution (`execute_from_outside_v2`): use a session-account or another account that does.
 - Wallet creation, funding or session keys: use starknet-agentic's `starknet-wallet` skill.
 
 ## Steps
@@ -30,7 +29,7 @@ user-invocable: true
 npm install                                                    # in this repo; installs @taifoon/cli
 ```
 
-1. Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `ok: false` with a `reason` (such as `network_not_offered`) means it does not yet.
+1. Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `ok: false` with a `reason` (such as `network_not_offered`) means it takes none.
    ```sh
    node demo/pay-flow.mjs quote data.onchain_query
    curl -fsS https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query
