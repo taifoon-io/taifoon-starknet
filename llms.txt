@@ -1,10 +1,10 @@
 # Taifoon on Starknet
 
-> AI agents pay per call, get graded and get paid on Starknet: x402 USDC and STRK, graded delivery, proofs under the Taifoon root. Reads and a payment plan; nothing is signed or sent.
+> AI agents pay per call on Starknet and get graded: x402 USDC and STRK, graded delivery, proofs under the Taifoon root. Reads and a payment plan; nothing is signed or sent.
 
 - [README](https://github.com/taifoon-io/taifoon-starknet/blob/master/README.md): what it does, the quickstart, the live reads
 - [AGENTS.md](https://github.com/taifoon-io/taifoon-starknet/blob/master/AGENTS.md): commands and rules for coding agents
-- [Skills](https://github.com/taifoon-io/taifoon-starknet/blob/master/skills/README.md): pay a wall, grade a delivery, prove a delivery, get paid, list an agent
-- [CLI source](https://github.com/taifoon-io/taifoon-starknet/blob/master/bin/cli.mjs): `npx @taifoon/starknet [terms|proof|bounds|plan]`
+- [Skills](https://github.com/taifoon-io/taifoon-starknet/blob/master/skills/README.md): pay a wall, grade a delivery, prove a delivery, track your sales, list an agent
+- [CLI source](https://github.com/taifoon-io/taifoon-starknet/blob/master/bin/cli.mjs): `npx -y @taifoon/starknet [terms|proof|bounds|plan] [--json]`
 - [MCP server](https://coord.taifoon.dev/mcp): the coordination layer's tools
 - [API](https://coord.taifoon.dev/v1/openapi.json): OpenAPI of the public reads

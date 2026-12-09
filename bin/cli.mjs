@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Taifoon on Starknet. Reads only: nothing here signs, sends or needs a key. Node 18+, no packages.
-//   npx @taifoon/starknet [all|terms|proof|bounds|plan|help]
+//   npx @taifoon/starknet [all|terms|proof|bounds|plan|help] [--json]
+import { readFileSync } from 'node:fs';
+
+// every sentence the CLI prints, by key (bin/text.json)
+const TEXT = JSON.parse(readFileSync(new URL('./text.json', import.meta.url), 'utf8'));
 const COORD = process.env.COORD ?? 'https://coord.taifoon.dev';
 const MAIN_RPC = process.env.STARKNET_RPC ?? 'https://starknet-rpc.publicnode.com';
 const SEPOLIA_RPC = process.env.STARKNET_SEPOLIA_RPC ?? 'https://starknet-sepolia-rpc.publicnode.com';
@@ -22,7 +26,8 @@ const EVENT = {
   Claimed: '0x35cc0235f835cc84da50813dc84eb10a75e24a21d74d6d86278c0f037cb7429',
 };
 
-const out = (o) => console.log(JSON.stringify(o, null, 2));
+const JSON_OUT = process.argv.includes('--json');
+const ARGS = process.argv.slice(2).filter((a) => a !== '--json');
 const norm = (h) => `0x${BigInt(h).toString(16)}`;
 const u256 = (lo, hi) => BigInt(lo) + (BigInt(hi) << 128n);
 const unit = (n, dec, sym) => `${Number(n) / 10 ** dec} ${sym}`;
@@ -51,7 +56,7 @@ async function terms() {
 
 /** the transaction to prove: the one you name, else the first one of the newest block accepted on L1 */
 async function proofTx() {
-  if (process.argv[2] === 'proof' && process.argv[3]) return process.argv[3];
+  if (ARGS[0] === 'proof' && ARGS[1]) return ARGS[1];
   const b = await rpc(MAIN_RPC, 'starknet_getBlockWithTxHashes', ['l1_accepted']);
   if (!b.transactions?.length) throw new Error(`proof: block ${b.block_number} carries no transaction; name one: proof <tx>`);
   return b.transactions[0];
@@ -90,38 +95,44 @@ async function bounds() {
     event: 'CapsSet', block: e.block_number, tx: e.transaction_hash, per_claim_cap: u256(e.data[0], e.data[1]).toString(), per_day_cap: u256(e.data[2], e.data[3]).toString(),
   }));
   return {
-    network: 'starknet:SN_SEPOLIA (the contract is not yet on mainnet)', contract: CLAIMS, read_at: new Date().toISOString(), block: Number(block),
+    network: 'starknet:SN_SEPOLIA', contract: CLAIMS, read_at: new Date().toISOString(), block: Number(block),
     per_claim_cap: u256(caps[0], caps[1]).toString(), per_day_cap: u256(caps[2], caps[3]).toString(),
     paused: BigInt(paused[0]) === 1n,
-    vault_allowance: u256(allowance[0], allowance[1]).toString(),
+    allowance: u256(allowance[0], allowance[1]).toString(),
     roots_published: events.filter((e) => named(e) === 'RootPublished').length,
     claims_paid: events.filter((e) => named(e) === 'Claimed').length,
     history,
-    who_can_change: 'Only the contract owner: set_caps(per_claim_cap, per_day_cap) emits CapsSet; set_signer emits SignerSet; pause() and unpause() set the paused flag read above. It cannot sweep or upgrade.',
+    who_can_change: TEXT.who_can_change,
     read_page: `https://sepolia.voyager.online/contract/${CLAIMS}`,
   };
 }
 
 async function plan() {
-  const from = process.argv[2] === 'plan' ? process.argv[3] : undefined;
-  if (!from) return { note: 'Name the Starknet account that pays: npx @taifoon/starknet plan 0xYOUR_ACCOUNT. Nothing is signed or sent.' };
+  const from = ARGS[0] === 'plan' ? ARGS[1] : undefined;
+  if (!from) return { note: TEXT.plan_needs_account };
   const d = await coord(`/v1/x402/starknet/outside-execution?class=${WALL}&from=${from}`);
-  if (!d.ok && d.reason === 'wall_not_open') return { open: false, reason: d.wall_reason ?? d.reason, note: 'The wall takes no Starknet payment right now, so there is nothing to sign. Read its terms for the state.', terms: d.terms };
+  if (!d.ok && d.reason === 'wall_not_open') return { open: false, reason: d.wall_reason ?? d.reason, note: TEXT.wall_closed, terms: d.terms };
   if (!d.ok) throw new Error(`outside-execution: ${JSON.stringify(d).slice(0, 160)}`);
   const a = d.accepted;
   return {
-    note: `The SNIP-12 typed data of the SNIP-9 outside execution your account signs (account.signMessage). Nothing is signed or sent here.`,
+    note: TEXT.plan_typed_data,
     payer: d.payer, pays: { amount: a.amount, asset: a.asset, payTo: a.payTo, feePayer: a.extra?.feePayer }, typed_data: d.typed_data,
   };
 }
 
 const sections = { terms, proof, bounds, plan };
-const arg = process.argv[2] ?? 'all';
+const arg = ARGS[0] ?? 'all';
 if (arg === 'help' || arg === '--help' || !(arg === 'all' || sections[arg])) {
-  console.log('npx @taifoon/starknet [all|terms|proof|bounds|plan [your-account]]\n  terms   the live HTTP 402 terms of a wall on Starknet (USDC and STRK)\n  proof [tx]  a Starknet transaction (yours, or one of the newest L1-final block) and its proof under the Taifoon root\n  bounds  the payout contract\'s caps, pause state, vault allowance and CapsSet history, read from chain\n  plan    the payment your account would sign; nothing is signed or sent');
+  console.log('npx @taifoon/starknet [all|terms|proof|bounds|plan [your-account]] [--json]\n  terms   the live HTTP 402 terms of a wall on Starknet (USDC and STRK)\n  proof [tx]  a Starknet transaction (yours, or one of the newest L1-final block) and its proof under the Taifoon root\n  bounds  the seller-claims contract\'s caps, pause state, allowance and CapsSet history, read from Sepolia\n  plan    the payment your account would sign; nothing is signed or sent\n  --json  one compact JSON object per command, {"<command>": result} or {"<command>": {"error": …}}');
   process.exit(arg === 'help' || arg === '--help' ? 0 : 1);
 }
 for (const name of arg === 'all' ? Object.keys(sections) : [arg]) {
-  console.log(`# ${name}`);
-  try { out(await sections[name]()); } catch (e) { console.log(`# ${name} failed: ${e.message}`); process.exitCode = 1; }
+  if (!JSON_OUT) console.log(`# ${name}`);
+  try {
+    const r = await sections[name]();
+    console.log(JSON_OUT ? JSON.stringify({ [name]: r }) : JSON.stringify(r, null, 2));
+  } catch (e) {
+    console.log(JSON_OUT ? JSON.stringify({ [name]: { error: e.message } }) : `# ${name} failed: ${e.message}`);
+    process.exitCode = 1;
+  }
 }

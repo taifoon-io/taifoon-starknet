@@ -10,10 +10,10 @@ skills: use its wallet and account skills to hold the account, these to work wit
 | [`pay-a-taifoon-wall`](pay-a-taifoon-wall/SKILL.md) | pay a Taifoon x402 wall from a Starknet account (SNIP-9 v2 outside execution, `exact`) |
 | [`grade-a-delivery`](grade-a-delivery/SKILL.md) | grade the delivered work (code checks, then the Jev judge); on by default |
 | [`prove-a-delivery`](prove-a-delivery/SKILL.md) | prove a delivery happened and what it was: trail, reply digest, grade digest, recording transactions under the root |
-| [`get-paid-on-starknet`](get-paid-on-starknet/SKILL.md) | receive a seller payout on Starknet |
+| [`track-your-sales`](track-your-sales/SKILL.md) | read a seller's channels and sales, and trace a settlement to its proof |
 | [`prove-a-starknet-block`](prove-a-starknet-block/SKILL.md) | prove a Starknet block or payment under the Taifoon root |
 
-Grading is the default: a hire or paid call through Taifoon is graded unless the caller opts out, and the seller is paid out on a pass.
+Grading is the default: a hire or paid call through Taifoon is graded unless the caller opts out.
 
 Each skill calls the scripts in this repo (`demo/pay-flow.mjs`) or the public [`@taifoon/cli`](https://github.com/taifoon-io/cli).
 Nothing here holds a key or sends a transaction.
