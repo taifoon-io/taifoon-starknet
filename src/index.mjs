@@ -57,10 +57,11 @@ export function starknetAccepts(accepts = [], { catalog = false } = {}) {
   return { ok, refused };
 }
 
-/** Every wall of a door class in Taifoon's x402 discovery document that takes a payment on Starknet, with its Starknet accepts entries. */
+/** Every wall in Taifoon's x402 discovery document that takes a payment on Starknet (every wall's Starknet offer is priced at the
+ *  facilitator's minimum and settles), with its Starknet accepts entries. */
 export async function discover() {
   const d = await coord('/.well-known/x402');
-  return (d.resourceCatalog ?? []).filter((r) => RAIL.door_classes.includes(classOf(r.resource))).map((r) => ({ resource: r.resource, method: r.method, description: r.description, accepts: starknetAccepts(r.accepts, { catalog: true }).ok }))
+  return (d.resourceCatalog ?? []).map((r) => ({ resource: r.resource, method: r.method, description: r.description, accepts: starknetAccepts(r.accepts, { catalog: true }).ok }))
     .filter((r) => r.accepts.length);
 }
 
@@ -88,12 +89,12 @@ export async function balanceOf(account, token = RAIL.token.address) {
 /**
  * The SNIP-9 v2 outside execution the payer's own account signs, as SNIP-12 typed data (starknet.js `account.signMessage`): one transfer
  * of the pay token to the payee, Caller the fee payer the 402 names, a fresh nonce and a window the wall accepts. Built by the coord read
- * /v1/x402/starknet/outside-execution. Nothing is signed or sent here.
+ * /v1/x402/starknet/outside-execution: for a class wall from the wall's own terms (by its class), for any other wall from the pay-token
+ * entry of its live 402. Nothing is signed or sent here.
  */
-export async function plan(account, { wall, withBalance = true } = {}) {
+export async function plan(account, { wall, method = 'POST', body = {}, withBalance = true } = {}) {
   if (!isFelt(account) || BigInt(account) === 0n) throw new Error('no_payer');
-  const cls = classOf(wall) ?? RAIL.door_classes[0];
-  const d = await coord(`/v1/x402/starknet/outside-execution?class=${encodeURIComponent(cls)}&from=${account}`);
+  const d = await coord(`/v1/x402/starknet/outside-execution?${await termsQuery(wall, { method, body })}&from=${account}`);
   if (!d.ok) throw new Error(d.wall_reason ?? d.reason ?? d.code ?? 'plan_refused');
   const balance = withBalance ? await balanceOf(account, d.accepted.asset) : null;
   return {
@@ -101,6 +102,18 @@ export async function plan(account, { wall, withBalance = true } = {}) {
     balance: balance === null ? null : { units: balance.toString(), enough: balance >= BigInt(d.accepted.amount) },
     typedData: d.typed_data,
   };
+}
+
+/** the outside-execution query of a wall: its class for a class wall (or the rail's first door class with no wall), else the fields
+ *  of its live 402's Starknet entry in the pay token (or its first Starknet entry) */
+async function termsQuery(wall, { method, body }) {
+  const cls = classOf(wall);
+  if (cls || !wall) return new URLSearchParams({ class: cls ?? RAIL.door_classes[0] }).toString();
+  const t = await terms(wall, { method, body });
+  const a = t.accepts.find((x) => same(x.asset, RAIL.token.address)) ?? t.accepts[0];
+  if (!a) throw new Error('no_starknet_accept');
+  return new URLSearchParams({ network: a.network, asset: a.asset, amount: String(a.amount), payTo: a.payTo, feePayer: a.extra.feePayer,
+    maxTimeoutSeconds: String(a.maxTimeoutSeconds) }).toString();
 }
 
 /** a signature as an array of 0x felts: an array of felts, or the { r, s } of a Stark curve signer */

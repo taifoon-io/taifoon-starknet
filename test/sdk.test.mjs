@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { ec, stark, typedData as td } from 'starknet';
-import { ASSETS, RAIL, SCHEME, classOf, envelope, facilitatorBody, paymentHeader, paymentPayload, plan, readPaymentHeader, starknetAccepts, verify } from '../src/index.mjs';
+import { ASSETS, RAIL, SCHEME, classOf, discover, envelope, facilitatorBody, paymentHeader, paymentPayload, plan, readPaymentHeader, starknetAccepts, verify } from '../src/index.mjs';
 
 const FIXTURE = JSON.parse(readFileSync(new URL('./fixtures/outside-execution.json', import.meta.url), 'utf8'));
 const PAYTO = '0x2222222222222222222222222222222222222222';
@@ -59,6 +59,35 @@ test('a plan reads the payer\'s balance from the chain when it can, and says nul
     process.env.STARKNET_RPC = 'http://127.0.0.1:1';
     assert.equal((await plan(ACCOUNT)).balance, null);
   } finally { delete process.env.TAIFOON_COORD; delete process.env.STARKNET_RPC; c.close(); }
+});
+
+test('discover lists every wall that takes Starknet, class wall or not, door class or not; a wall with no Starknet entry is left out', async () => {
+  const off = RAIL.door_classes.includes('mcp.digest') ? 'chat.converse' : 'mcp.digest';
+  const c = await standIn(() => [200, { resourceCatalog: [
+    { resource: 'https://w.test/v1/x402/class/' + RAIL.door_classes[0], method: 'POST', accepts: [entry()] },
+    { resource: 'https://w.test/v1/x402/class/' + off, method: 'POST', accepts: [entry()] },
+    { resource: 'https://w.test/v1/chat/completions', method: 'POST', accepts: [entry()] },
+    { resource: 'https://w.test/v1/x402/class/base.only', method: 'POST', accepts: [{ ...entry(), network: 'eip155:8453' }] },
+  ] }]);
+  process.env.TAIFOON_COORD = c.url;
+  try {
+    const walls = await discover();
+    assert.deepEqual(walls.map((w) => w.resource.slice('https://w.test'.length)), [`/v1/x402/class/${RAIL.door_classes[0]}`, `/v1/x402/class/${off}`, '/v1/chat/completions']);
+    assert.equal(c.seen[0].url, '/.well-known/x402');
+  } finally { delete process.env.TAIFOON_COORD; c.close(); }
+});
+
+test('a plan for a wall that is no class wall is built from the pay-token entry of its own live 402', async () => {
+  const pay = entry({ amount: '43618' });
+  const c = await standIn((url) => (url.startsWith('/v1/chat/') ? [402, { x402: { x402Version: 2, accepts: [{ ...entry(), network: 'eip155:8453' }, entry({ asset: RAIL.quote_tokens[0].address }), pay] } }] : [200, FIXTURE]));
+  process.env.TAIFOON_COORD = c.url;
+  try {
+    await plan(ACCOUNT, { wall: `${c.url}/v1/chat/completions`, withBalance: false });
+    const q = new URL(c.seen[1].url, c.url).searchParams;
+    assert.equal(q.get('class'), null);
+    assert.deepEqual(Object.fromEntries(['network', 'asset', 'amount', 'payTo', 'feePayer', 'maxTimeoutSeconds', 'from'].map((k) => [k, q.get(k)])),
+      { network: pay.network, asset: pay.asset, amount: pay.amount, payTo: pay.payTo, feePayer: pay.extra.feePayer, maxTimeoutSeconds: String(pay.maxTimeoutSeconds), from: ACCOUNT });
+  } finally { delete process.env.TAIFOON_COORD; c.close(); }
 });
 
 test('a plan names its refusal: no payer, or the rail\'s own reason', async () => {

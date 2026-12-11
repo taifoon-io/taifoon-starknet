@@ -2,7 +2,7 @@
 // taifoon-starknet: Taifoon's x402 walls on Starknet from a terminal. Reads and unsigned plans by default; `pay` sends only a payment
 // the payer signed with its own account. Nothing here holds a key. Every word it prints comes from src/words.json.
 import { readFileSync } from 'node:fs';
-import { RAIL, SCHEME, coord, discover, envelope, listAgent, pay, payout, paymentPayload, plan, prove, readPaymentHeader, same, terms, verify } from '../src/index.mjs';
+import { RAIL, SCHEME, classOf, coord, discover, envelope, listAgent, pay, payout, paymentPayload, plan, prove, readPaymentHeader, same, terms, verify } from '../src/index.mjs';
 
 const W = JSON.parse(readFileSync(new URL('../src/words.json', import.meta.url), 'utf8'));
 const COORD = process.env.TAIFOON_COORD ?? 'https://coord.taifoon.dev';
@@ -21,11 +21,11 @@ const shown = (a) => ({ scheme: a.scheme, network: a.network, amount: a.amount, 
 /** the entry that pays in the pay token (a wall also quotes the others) */
 const payEntry = (accepts) => accepts.find((x) => x.scheme === SCHEME && same(x.asset, RAIL.token.address));
 
-/** the wall a command works on: the URL given, else the first class wall of the discovery document */
+/** the wall a command works on: the URL given, else the first POST class wall of the discovery document that takes Starknet */
 async function wallOf(url) {
   if (url) return { resource: url, method: flag('method') ?? 'POST' };
   const walls = await discover();
-  const w = walls.find((x) => x.method === 'POST') ?? walls[0];
+  const w = walls.find((x) => x.method === 'POST' && classOf(x.resource)) ?? walls.find((x) => x.method === 'POST') ?? walls[0];
   if (!w) refuse('no_wall', { network: RAIL.network });
   return { ...w, method: flag('method') ?? w.method };
 }
@@ -61,13 +61,13 @@ const verbs = {
   async plan() {
     if (!pos[1]) refuse('no_payer');
     const wall = await wallOf(pos[2]);
-    return { out: { wall: wall.resource, plan: await plan(pos[1], { wall: wall.resource }) }, last: W.last.plan };
+    return { out: { wall: wall.resource, plan: await plan(pos[1], { wall: wall.resource, method: wall.method, body: body() }) }, last: W.last.plan };
   },
   async verify() {
     const s = signed();
     const { wall, accept, resource } = await acceptOf(pos[1]);
     // a payment file with no typed data is checked against a fresh plan of its payer, so a signature alone can be refused with its reason
-    if (!s.payload.outsideExecution.typedData) s.payload.outsideExecution.typedData = (await plan(s.payload.from, { wall: wall.resource, withBalance: false })).typedData;
+    if (!s.payload.outsideExecution.typedData) s.payload.outsideExecution.typedData = (await plan(s.payload.from, { wall: wall.resource, method: wall.method, body: body(), withBalance: false })).typedData;
     const v = await verify(accept, s.payload, resource);
     return { out: v, refused: !v.isValid, last: v.isValid ? fill(W.last.verify_ok, { flag: s.flag }) : fill(W.last.verify_refused, { reason: v.reason }) };
   },
