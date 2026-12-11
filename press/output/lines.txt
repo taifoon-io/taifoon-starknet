@@ -1,0 +1,5 @@
+$ npx -y @taifoon/starknet | grep '→'
+→ Taifoon services that take USDC on Starknet: 1 (https://coord.taifoon.dev/.well-known/x402)
+→ 0.043618 USDC on Starknet, one signature from your account: https://coord.taifoon.dev/v1/x402/class/data.onchain_query
+→ Starknet block 19352011 proven under the Taifoon root: https://coord.taifoon.dev/v1/root/proof/1000007/19352011
+EXIT 0

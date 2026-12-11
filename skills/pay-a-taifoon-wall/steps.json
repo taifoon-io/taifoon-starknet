@@ -1,34 +1,33 @@
 {
- "pre": "```sh\nnpm install                                                    # in this repo; installs @taifoon/cli\n```",
+ "pre": "Node 18 or newer. Every command runs with npx; nothing to install. Nothing here holds a key or signs.",
  "steps": [
   {
-   "id": "terms",
-   "says": "Read the wall's Starknet terms. `open: true` with an `accepts` entry means the wall takes Starknet now; `ok: false` with a `reason` (such as `network_not_offered`) means it takes none.",
+   "id": "discover",
+   "says": "Find the services that take a payment on Starknet. Each `resource` is a service URL you can pass to the next steps.",
    "run": [
     {
-     "sh": "node demo/pay-flow.mjs quote data.onchain_query",
+     "sh": "npx -y @taifoon/starknet discover --json",
      "expect": {
       "json": [
-       "ok"
+       "network",
+       "walls",
+       "first"
       ]
      }
-    },
+    }
+   ]
+  },
+  {
+   "id": "terms",
+   "says": "Read a service's price without paying. With no URL it reads the first service of step 1; to read another, add a `resource` from step 1 after the verb: `npx -y @taifoon/starknet terms https://coord.taifoon.dev/v1/x402/class/<class>`. The entries are checked: the network, the token, the window and the fee payer. A wall quotes USDC and STRK.",
+   "run": [
     {
-     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query",
+     "sh": "npx -y @taifoon/starknet terms --json",
      "expect": {
       "json": [
-       "ok",
-       "open",
-       "accepts"
-      ]
-     }
-    },
-    {
-     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/facilitator/supported",
-     "note": "the facilitator's kinds and tokens",
-     "expect": {
-      "json": [
-       "kinds"
+       "status",
+       "accepts",
+       "refused"
       ]
      }
     }
@@ -36,16 +35,16 @@
   },
   {
    "id": "plan",
-   "says": "Build the typed data your account signs (unsigned; nothing is signed or sent here). Where the wall does not take Starknet yet, the answer is `ok: false` with its reason.",
+   "says": "Plan the payment for the same service (`plan $ACCOUNT <url>`; no URL is the service of step 2): the SNIP-12 typed data of the SNIP-9 v2 outside execution that holds one transfer of the price, with a fresh nonce and a window the service accepts, and your USDC balance read from the chain. Your account signs `plan.typedData` (`account.signMessage` in starknet.js; a session account's session key signs); nothing is signed here.",
    "run": [
     {
-     "sh": "node demo/pay-flow.mjs plan data.onchain_query $ACCOUNT",
+     "sh": "npx -y @taifoon/starknet plan $ACCOUNT --json",
      "expect": {
       "json": [
-       "ok"
-      ],
-      "ok_has": [
-       "typed_data"
+       "plan.accepted",
+       "plan.typedData.domain",
+       "plan.typedData.message.Nonce",
+       "plan.typedData.message.Execute Before"
       ]
      }
     }
@@ -53,40 +52,43 @@
   },
   {
    "id": "sign",
-   "says": "Sign `typed_data` with your account's own signer (`account.signMessage(plan.typed_data)` in starknet.js; with a session-account, the session key signs). CI stops here, at the unsigned plan."
-  },
-  {
-   "id": "call",
-   "says": "Build the `PAYMENT-SIGNATURE` header and call the wall. `starknet.header(plan, signature)` from `@taifoon/cli/starknet` returns `{ header, request }`; send `request` with the header."
-  },
-  {
-   "id": "settlement",
-   "says": "Check the settlement and its finality once the facilitator has submitted it.",
+   "says": "Sign it with the paying account's own key. The example reads the key and the account from `AGENT_KEY` and `AGENT_ACCOUNT`, writes `payment.json` (the account, the typed data and the signature) and prints the `PAYMENT-SIGNATURE` value; it sends nothing.",
    "run": [
     {
-     "sh": "node demo/pay-flow.mjs trace $TX",
-     "expect": {
-      "json": [
-       "execution_status",
-       "block",
-       "transfers"
-      ]
-     }
-    },
+     "sh": "AGENT_KEY=0x… AGENT_ACCOUNT=0x… node examples/sign-and-retry.mjs"
+    }
+   ],
+   "ci": false,
+   "why": "it signs with your key: CI holds none"
+  },
+  {
+   "id": "verify",
+   "says": "Have the facilitator check your signed payment. It changes nothing and settles nothing. It answers `isValid`: when true, the last line names the `pay` command to run next; when false, it names the refusal reason and exits 2. Here an unsigned example shows the refusal.",
+   "run": [
     {
-     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/settlement/$TX",
+     "sh": "npx -y @taifoon/starknet verify --signed examples/unsigned-payment.json --json",
      "expect": {
+      "exit": [
+       2
+      ],
       "json": [
-       "ok",
-       "execution_status"
+       "isValid",
+       "reason"
       ]
      }
     }
    ]
   },
   {
-   "id": "grade",
-   "says": "Grade the delivery (default; skip it to opt out). See `grade-a-delivery`: the verdict decides whether the seller is paid out. A plain x402 wall charges when the call is paid, so the grade follows the payment."
+   "id": "pay",
+   "says": "Send the signed payment with the request body the service expects. The service answers with the work and a settlement receipt; the last line names the command that proves its block.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/starknet pay --signed payment.json --method POST --body '{\"token\":\"0x…\",\"chain\":\"base\"}'"
+    }
+   ],
+   "ci": false,
+   "why": "it spends your USDC"
   }
  ]
 }

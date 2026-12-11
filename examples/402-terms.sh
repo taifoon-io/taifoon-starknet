@@ -1,3 +1,4 @@
 #!/bin/sh
-# The wall's Starknet terms (USDC and STRK accepts). Reads only.
-curl -s https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query
+# The HTTP 402 terms of a wall, decoded. Pick the accepts for starknet:SN_MAIN. Reads only.
+curl -s -X POST https://coord.taifoon.dev/v1/x402/class/data.onchain_query -H 'content-type: application/json' -d '{}' -D - -o /dev/null \
+  | grep -i '^payment-required' | cut -d' ' -f2 | base64 -d

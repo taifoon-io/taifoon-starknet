@@ -1,0 +1,5 @@
+$ npx -y @taifoon/starknet terms | grep -E '"scheme"|"amount"|^→'
+      "scheme": "exact",
+      "amount": "43618",
+→ 0.043618 USDC on Starknet, one signature from your account: https://coord.taifoon.dev/v1/x402/class/data.onchain_query
+EXIT 0

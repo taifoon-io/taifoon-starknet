@@ -1,59 +1,47 @@
 {
  "steps": [
   {
-   "id": "root",
-   "says": "The root now, and the chains it includes.",
+   "id": "newest",
+   "says": "The newest Starknet block under the Taifoon root, with its proof (its siblings to the root, the twig root).",
    "run": [
     {
-     "sh": "curl -fsS https://coord.taifoon.dev/v1/root",
+     "sh": "npx -y @taifoon/starknet prove --json",
      "expect": {
       "json": [
-       "root",
-       "chains_included"
+       "network",
+       "block.hash",
+       "block.siblings_to_root"
       ]
      }
     }
    ]
   },
   {
-   "id": "proof",
-   "says": "The sibling path from one Starknet block to the root (chain id `1000007`).",
+   "id": "block",
+   "says": "A block you name. A block that is not under the root says so and exits 2.",
    "run": [
     {
-     "sh": "curl -fsS https://coord.taifoon.dev/v1/root/proof/1000007/$BLOCK",
+     "sh": "npx -y @taifoon/starknet prove $BLOCK --json",
      "expect": {
       "json": [
-       "block_hash",
-       "block_siblings"
+       "block.hash",
+       "read"
       ]
      }
-    },
-    {
-     "sh": "npx @taifoon/cli starknet prove $BLOCK"
     }
-   ],
-   "after": "A block the root does not hold answers `proven: false` (or 404 with a reason); that is the answer, not an error to retry."
+   ]
   },
   {
    "id": "tx",
-   "says": "A transaction: its receipt, decoded transfers and proof together.",
+   "says": "A transaction you name: a `0x` transaction hash (a settlement `transaction` from `pay`) is read as a transaction, a plain number as a block. You get its receipt checks, its proof state and the proof of its block.",
    "run": [
     {
-     "sh": "node demo/pay-flow.mjs trace $TX",
+     "sh": "npx -y @taifoon/starknet prove $TX --json",
      "expect": {
       "json": [
-       "execution_status",
-       "block",
-       "transfers"
-      ]
-     }
-    },
-    {
-     "sh": "curl -fsS https://coord.taifoon.dev/v1/chain/1000007/tx/$TX/receipt",
-     "expect": {
-      "json": [
-       "ok",
-       "receipt"
+       "tx.hash",
+       "tx.proof_state",
+       "block.hash"
       ]
      }
     }

@@ -1,0 +1,38 @@
+$ npx -y @taifoon/starknet grade
+# grade
+{
+  "jobs": [
+    {
+      "decision_id": "decision-1797015953020-098bed8855",
+      "verdict": "complete",
+      "code_checks": "8/8",
+      "digest": "0x098bed8855eb0cace86d8e89403d019d872a810f5d659e735da57f4e54d05fc7"
+    },
+    {
+      "decision_id": "decision-1797015941970-b2834eb187",
+      "verdict": "complete",
+      "code_checks": "7/7",
+      "digest": "0xb2834eb187dbc1d64c63419be1e47500ba5852f05939fd78e6b3a80664d9c286"
+    },
+    {
+      "decision_id": "decision-1797015932251-2fd8c9feed",
+      "verdict": "complete",
+      "code_checks": "6/6",
+      "digest": "0x2fd8c9feed4216a968ebecd751f495a49271724b1ea6db76115b23f740aa44d0"
+    },
+    {
+      "decision_id": "decision-1797015518912-3f7236d747",
+      "verdict": "complete",
+      "code_checks": "6/6",
+      "digest": "0x3f7236d74799198dc8ec1fb221390df1087beae35d572cd810562f0902662ca8"
+    },
+    {
+      "decision_id": "decision-1797015512756-9b20ae3801",
+      "verdict": "hard_fail",
+      "code_checks": "3/4",
+      "digest": "0x9b20ae3801d22577dc6b46e940c52c969ed92db105a26e44853bbe584d367656"
+    }
+  ]
+}
+→ the 5 newest graded jobs; one in full: npx -y @taifoon/starknet grade decision-1797015953020-098bed8855
+EXIT 0

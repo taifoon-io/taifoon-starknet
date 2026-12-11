@@ -1,0 +1,3 @@
+$ npx -y @taifoon/starknet discover | tail -1
+→ Taifoon services that take USDC on Starknet: 1 (https://coord.taifoon.dev/.well-known/x402)
+EXIT 0

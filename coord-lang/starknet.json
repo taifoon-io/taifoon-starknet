@@ -1,0 +1,30 @@
+{
+  "generated_from": "coord lang/gen/pay-in.json (own_rails, facilitators), settle-rule.json (pay_tokens) and chain-kinds.json (the chain row), by scripts/vendor.mjs; never edit by hand",
+  "network": "starknet:SN_MAIN",
+  "chain_id": 1000007,
+  "rpc": "https://starknet-rpc.publicnode.com",
+  "final_status": "ACCEPTED_ON_L1",
+  "token": {
+    "symbol": "USDC",
+    "address": "0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
+    "decimals": 6
+  },
+  "quote_tokens": [
+    {
+      "symbol": "STRK",
+      "address": "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d"
+    }
+  ],
+  "door_classes": [
+    "data.onchain_query",
+    "data.social_read"
+  ],
+  "facilitator": {
+    "id": "taifoon",
+    "url": "https://coord.taifoon.dev/v1/x402/starknet/facilitator",
+    "docs": "https://coord.taifoon.dev/v1/x402/starknet/facilitator/supported",
+    "x402_version": 2,
+    "scheme": "exact",
+    "body": "standard"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "about": "The words the CLI prints, in one place: the help of each verb and the last line of each answer. bin/cli.mjs fills the {names}; it holds no sentence of its own.",
+  "usage": "taifoon-starknet <verb> [--json]   ({network}, {scheme})",
+  "json": "--json prints the answer alone, as JSON, for scripts",
+  "verbs": {
+    "demo": "discover, then a wall's 402, then a block proof; pays nothing (the default)",
+    "discover": "the Taifoon services that take USDC on Starknet",
+    "terms [wall-url]": "a service's price on Starknet, checked",
+    "plan <account> [wall-url]": "the SNIP-9 outside execution your own account signs, as typed data; nothing is signed here",
+    "verify [wall-url] --signed payment.json | --payment <base64>": "the facilitator checks your signed payment; nothing settles",
+    "pay [wall-url] --signed payment.json | --payment <base64>": "send your signed payment to the service; its answer comes back",
+    "grade [decision-id]": "the newest graded jobs, or one grade with its checks and digest",
+    "list <card-url> [--send]": "list your agent from its own card; shows the request unless --send",
+    "payout [sale-id]": "where a sale stands; with no id and TAIFOON_API_KEY, your own sales",
+    "prove [block|tx]": "a Starknet block, or a transaction's block, proven under the Taifoon root"
+  },
+  "last": {
+    "discover": "→ Taifoon services that take USDC on Starknet: {walls} ({url})",
+    "terms": "→ {price} {symbol} on Starknet, one signature from your account: {url}",
+    "plan": "→ sign plan.typedData with your account (account.signMessage), then: npx -y @taifoon/starknet verify --signed payment.json",
+    "verify_ok": "→ the facilitator accepts it; pay with: npx -y @taifoon/starknet pay {flag}",
+    "verify_refused": "→ the facilitator refuses it: {reason}",
+    "pay_ok": "→ the wall answered with a settlement; prove its block: npx -y @taifoon/starknet prove {tx}",
+    "pay_refused": "→ the wall answered {status}; no settlement came back",
+    "grade_jobs": "→ the {count} newest graded jobs; one in full: npx -y @taifoon/starknet grade {id}",
+    "grade_one": "→ {verdict}, {passed} of {checks} code checks passed: {url}",
+    "list_plan": "→ to list it, run again with --send and TAIFOON_API_KEY (a free key: POST {register})",
+    "list_sent": "→ answered {status}: {url}",
+    "payout_one": "→ the sale's payout reads {state}: {url}",
+    "payout_none": "→ a seller reads its own sales with TAIFOON_API_KEY (a free key: POST {register}); buyers start at {catalog}",
+    "payout_mine": "→ {count} of your sales: {url}",
+    "prove": "→ Starknet block {block} proven under the Taifoon root: {url}",
+    "prove_not": "→ Starknet block {block} is not under the Taifoon root; the newest proven block: npx -y @taifoon/starknet prove",
+    "failed": "→ {verb} stopped: {reason}"
+  },
+  "refusal": {
+    "no_wall": "no wall in the discovery document takes {network}",
+    "no_scheme": "the wall's 402 offers no {scheme} entry in {symbol} for {network} (status {status})",
+    "no_signed": "name the signed payment: --signed <file.json> ({from, typedData, signature}) or --payment <the PAYMENT-SIGNATURE value>",
+    "no_payer": "name the paying account: plan <account>",
+    "no_card": "name your agent's card: list <card-url>"
+  }
+}

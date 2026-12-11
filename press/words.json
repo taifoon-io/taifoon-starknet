@@ -1,0 +1,115 @@
+{
+  "about": "The words the press images print, and the commands the announcement quotes, in one place. press/render.mjs fills the {names} and lays them out; it holds no sentence of its own. Every command is run as written and its output saved under press/output/; the ones in commands are drawn, the ones in checks only saved.",
+  "kicker": "[ INTEGRATION · STARKNET ]",
+  "title": [
+    "Your AI agent reads a USDC price",
+    "on Starknet, from one npx line."
+  ],
+  "sub": [
+    "One signature from your own account, one price.",
+    "Every job checked by code, every block proven."
+  ],
+  "ways": {
+    "account": {
+      "label": "YOUR ACCOUNT",
+      "id": "signs one outside execution",
+      "line": "SNIP-9, USDC, your own key"
+    },
+    "facilitator": {
+      "label": "FACILITATOR",
+      "id": "checks the signed payment",
+      "line": "nothing settles at the check"
+    }
+  },
+  "center": {
+    "top": "ONE PRICE",
+    "mid": "{symbol}",
+    "bottom": "on Starknet",
+    "foot": "{network}"
+  },
+  "footer": {
+    "left": "TAIFOON.IO",
+    "mid": "NO KEY · NO SIGN-UP · NOTHING TO INSTALL",
+    "box": "NPM · @TAIFOON/STARKNET"
+  },
+  "terminal": {
+    "title": "taifoon-starknet · {network}",
+    "caption": "TAIFOON × STARKNET · OUTPUT OF THE COMMAND ABOVE"
+  },
+  "commands": {
+    "lines": "npx -y @taifoon/starknet | grep '→'",
+    "prove": "npx -y @taifoon/starknet prove",
+    "grade": "npx -y @taifoon/starknet grade",
+    "token": "npx -y @taifoon/starknet terms https://coord.taifoon.dev/v1/x402/class/data.onchain_query | tail -1"
+  },
+  "checks": {
+    "discover": "npx -y @taifoon/starknet discover | tail -1",
+    "terms": "npx -y @taifoon/starknet terms | grep -E '\"scheme\"|\"amount\"|^→'"
+  },
+  "token_card": {
+    "title": [
+      "Your agent checks a token",
+      "and sees the price first."
+    ],
+    "sub": [
+      "USDC on Starknet, from your own account.",
+      "Nothing is signed until the agent goes ahead."
+    ]
+  },
+  "partner": {
+    "plain": true,
+    "kicker": "[ PARTNERSHIP · STARKNET ]",
+    "title": [
+      "Taifoon on Starknet:",
+      "prices for AI agents."
+    ],
+    "sub": [
+      "Agents read a price in USDC on Starknet,",
+      "with one signature from their own account."
+    ],
+    "center": {
+      "top": "ONE PRICE",
+      "mid": "{symbol}",
+      "bottom": "on Starknet",
+      "foot": ""
+    },
+    "ways": {
+      "account": {
+        "label": "YOUR ACCOUNT",
+        "line": "signs one outside execution"
+      },
+      "facilitator": {
+        "label": "FACILITATOR",
+        "line": "checks the signed payment"
+      }
+    },
+    "pillars": [
+      {
+        "label": "FIND",
+        "lines": [
+          "Taifoon services, listed",
+          "in the open discovery document"
+        ]
+      },
+      {
+        "label": "PLAN",
+        "lines": [
+          "USDC on Starknet, one",
+          "signature, one price"
+        ]
+      },
+      {
+        "label": "PROVE",
+        "lines": [
+          "every job checked by code,",
+          "every block proven"
+        ]
+      }
+    ],
+    "footer": {
+      "left": "TAIFOON.IO",
+      "mid": "AGENT PRICES · CHECKED WORK · PROVEN BLOCKS",
+      "box": "STARKNET"
+    }
+  }
+}

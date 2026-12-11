@@ -1,17 +1,66 @@
 {
   "name": "@taifoon/starknet",
-  "version": "0.1.1",
-  "description": "Taifoon on Starknet: live x402 USDC and STRK terms, a proven transaction, the seller-claims contract's bounds read from chain, and the plan of a payment. Reads only.",
+  "version": "0.2.0",
+  "description": "Pay x402 APIs in USDC on Starknet from an AI agent, in one npx command: discover services, read the price, plan and verify a SNIP-9 payment, pay, read the grade, prove the block. Holds no key.",
   "type": "module",
-  "bin": { "taifoon-starknet": "bin/cli.mjs" },
-  "files": ["bin", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
-  "scripts": { "start": "node bin/cli.mjs", "test": "node --test test/*.test.mjs", "check": "node --check bin/cli.mjs && node bin/public-check.mjs", "account": "node demo/pay-flow.mjs account", "quote": "node demo/pay-flow.mjs quote", "plan": "node demo/pay-flow.mjs plan", "trace": "node demo/pay-flow.mjs trace" },
-  "devDependencies": { "@taifoon/cli": "github:taifoon-io/cli#0a15547af11d620dbf56367e3b5f11226db648b3" },
-  "repository": { "type": "git", "url": "git+https://github.com/taifoon-io/taifoon-starknet.git" },
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "taifoon-starknet": "bin/cli.mjs"
+  },
+  "files": [
+    "bin/cli.mjs",
+    "src/index.mjs",
+    "src/words.json",
+    "coord-lang",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/cli.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:live": "LIVE=1 node --test test/*.test.mjs",
+    "demo": "node bin/cli.mjs demo",
+    "prepublishOnly": "npm test && node skills/run.mjs --check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taifoon-io/taifoon-starknet.git"
+  },
   "homepage": "https://github.com/taifoon-io/taifoon-starknet#readme",
   "bugs": "https://github.com/taifoon-io/taifoon-starknet/issues",
-  "keywords": ["starknet", "x402", "ai-agents", "agent-payments", "usdc", "strk", "snip-9", "mcp", "taifoon"],
+  "keywords": [
+    "starknet",
+    "starknet-mainnet",
+    "x402",
+    "x402-payments",
+    "ai-agents",
+    "agent-payments",
+    "agentic-payments",
+    "usdc",
+    "stablecoin-payments",
+    "pay-per-call",
+    "http-402",
+    "snip-9",
+    "snip-12",
+    "outside-execution",
+    "mcp",
+    "agent-skills",
+    "cli",
+    "npx",
+    "taifoon"
+  ],
   "license": "MIT",
-  "publishConfig": { "access": "public", "provenance": true }
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "author": "Taifoon (https://www.taifoon.io)",
+  "devDependencies": {
+    "starknet": "6.11.0"
+  }
 }

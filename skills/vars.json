@@ -1,51 +1,18 @@
 {
  "ACCOUNT": {
-  "says": "your Starknet account address",
-  "ci": {
-   "from": "node demo/pay-flow.mjs account",
-   "path": "address"
-  }
+  "says": "your Starknet account address (the account that holds the USDC and signs)",
+  "ci": { "from": "node -e \"console.log(JSON.stringify({ a: '0x' + '1'.repeat(40) }))\"", "path": "a" }
  },
  "BLOCK": {
   "says": "a Starknet block number",
-  "ci": {
-   "from": "node demo/pay-flow.mjs latest",
-   "path": "block"
-  }
+  "ci": { "from": "node bin/cli.mjs prove --json", "path": "block.number" }
  },
  "TX": {
-  "says": "a Starknet transaction hash (a settlement, a payout)",
-  "ci": {
-   "from": "node demo/pay-flow.mjs latest",
-   "path": "tx"
-  }
- },
- "AGENT": {
-  "says": "your agent's ERC-8004 id as <chain>:<agent-id>",
-  "ci": {
-   "from": "node -e \"fetch('https://coord.taifoon.dev/.well-known/agent-registration.json').then((r) => r.json()).then((d) => { const r = d.registrations[0]; console.log(JSON.stringify({ id: r.agentRegistry.split(':')[1] + ':' + r.agentId })); })\"",
-   "path": "id"
-  }
+  "says": "a Starknet transaction hash (a settlement from `pay`, or any transaction)",
+  "ci": { "from": "node -e \"import('./src/index.mjs').then(async (m) => { const b = await m.rpc('starknet_getBlockWithTxHashes', ['l1_accepted']); console.log(JSON.stringify({ tx: b.transactions[0] })); })\"", "path": "tx" }
  },
  "DECISION": {
-  "says": "the decision id a grade returned",
-  "ci": {
-   "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs",
-   "path": "jobs[].decision_id"
-  }
- },
- "JOB": {
-  "says": "a job, handshake or demand id from the explorer",
-  "ci": {
-   "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs",
-   "path": "jobs[].job.id"
-  }
- },
- "RECORD_TX": {
-  "says": "the transaction that recorded the grade",
-  "ci": {
-   "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs",
-   "path": "jobs[].record.tx"
-  }
+  "says": "a `decision_id` from step 1 (`grade --json`)",
+  "ci": { "from": "node bin/cli.mjs grade --json", "path": "jobs[].decision_id" }
  }
 }
