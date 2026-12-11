@@ -1,0 +1,3 @@
+$ npx -y @taifoon/starknet terms https://coord.taifoon.dev/v1/x402/class/data.onchain_query | tail -1
+→ 0.043618 USDC on Starknet, one signature from your account: https://coord.taifoon.dev/v1/x402/class/data.onchain_query
+EXIT 0

@@ -1,40 +1,37 @@
 {
  "steps": [
   {
-   "id": "channels",
-   "says": "Read your channels and their sales (with your key). Without a key the CLI refuses (exit 2) and names how to get one.",
+   "id": "owed",
+   "says": "As a seller, read your own sales: set `TAIFOON_API_KEY` to your key (`api_key` from `POST /v1/register`). Each sale shows what the buyer paid, its grade and its payout state.",
    "run": [
     {
-     "sh": "npx @taifoon/cli payout channels",
-     "expect": {
-      "exit": [
-       0,
-       2
-      ]
-     }
+     "sh": "TAIFOON_API_KEY=tfr_… npx -y @taifoon/starknet payout"
     }
-   ]
+   ],
+   "ci": false,
+   "why": "it reads with your key"
   },
   {
-   "id": "trace",
-   "says": "Trace a Starknet settlement: its transfers, its finality at L1 and its proof under the root.",
+   "id": "sale",
+   "says": "One sale by its id: the `id` of a sale from step 1, or the `sale.id` in a paid call's answer (`rs_…`).",
    "run": [
     {
-     "sh": "node demo/pay-flow.mjs trace $TX",
-     "expect": {
-      "json": [
-       "execution_status",
-       "block",
-       "transfers"
-      ]
-     }
-    },
+     "sh": "npx -y @taifoon/starknet payout rs_… --json"
+    }
+   ],
+   "ci": false,
+   "why": "it needs a sale of yours"
+  },
+  {
+   "id": "public",
+   "says": "Without a key, the read names the next step (a free key, the catalog).",
+   "run": [
     {
-     "sh": "curl -fsS https://coord.taifoon.dev/v1/x402/starknet/settlement/$TX",
+     "sh": "npx -y @taifoon/starknet payout --json",
      "expect": {
       "json": [
        "ok",
-       "execution_status"
+       "next_step"
       ]
      }
     }

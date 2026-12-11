@@ -1,0 +1,21 @@
+$ npx -y @taifoon/starknet prove
+# prove
+{
+  "network": "starknet:SN_MAIN",
+  "clock": {
+    "status": "collecting",
+    "ours": 19352011,
+    "block_time_s": 2
+  },
+  "proven": true,
+  "block": {
+    "number": 19352011,
+    "hash": "0x03206d65fa05058229605280ec29193a125da27e6610ec82f9c2145f5246bb70",
+    "siblings_to_root": 11,
+    "twig_root": "0x54248867fa64c068e4a2c92bc7bb98a8b929a922ea87aab463c52023ddd990c0",
+    "mini_mmr_root": "0xbdccc14f75367372a28e2eb8aff27cdefd57b08919b48ce42c258903f2050844"
+  },
+  "read": "https://coord.taifoon.dev/v1/root/proof/1000007/19352011"
+}
+→ Starknet block 19352011 proven under the Taifoon root: https://coord.taifoon.dev/v1/root/proof/1000007/19352011
+EXIT 0

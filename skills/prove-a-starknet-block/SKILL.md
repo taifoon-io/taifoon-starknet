@@ -1,41 +1,37 @@
 ---
 name: prove-a-starknet-block
-description: Prove that a Starknet block, or the block of a payment, is inside the Taifoon root. Use when an agent or verifier needs evidence that a Starknet block or transaction was read and committed.
+description: Prove a Starknet block, or the block of a transaction, under the Taifoon root: the block hash, its siblings to the root and the twig root, read from the public proof API. Use when an agent must show that a transaction is on Starknet and in the root.
 license: MIT
-metadata: {"author":"taifoon-io","version":"1.0.0","chain_id":1000007}
-keywords: [starknet, proof, merkle, superroot, receipt, taifoon]
-allowed-tools: [Bash]
+metadata: {"author":"taifoon-io","version":"2.0.0","network":"starknet:SN_MAIN"}
+keywords: [starknet, proof, block, root, taifoon]
+allowed-tools: [Bash, Read]
 user-invocable: true
 ---
 
-# Prove a Starknet block or payment under the Taifoon root
+# Prove a Starknet block
 
-## When to Use
-
-- You have a Starknet block number or a transaction hash (for example a settlement from `pay-a-taifoon-wall`) and want its proof.
-
-## Grade and proof
-
-A graded job's decision carries a digest (`grade-a-delivery`); the proof here shows the block that holds its payment.
+Taifoon collects Starknet's blocks into one root with every other chain it follows. Each block has a proof anyone can check.
 
 ## Steps
 
 <!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
 
-1. The root now, and the chains it includes.
+1. The newest Starknet block under the Taifoon root, with its proof (its siblings to the root, the twig root).
    ```sh
-   curl -fsS https://coord.taifoon.dev/v1/root
+   npx -y @taifoon/starknet prove --json
    ```
-2. The sibling path from one Starknet block to the root (chain id `1000007`).
+2. A block you name. A block that is not under the root says so and exits 2.
    ```sh
-   curl -fsS https://coord.taifoon.dev/v1/root/proof/1000007/$BLOCK
-   npx @taifoon/cli starknet prove $BLOCK
+   npx -y @taifoon/starknet prove $BLOCK --json
    ```
-   A block the root does not hold answers `proven: false` (or 404 with a reason); that is the answer, not an error to retry.
-3. A transaction: its receipt, decoded transfers and proof together.
+3. A transaction you name: a `0x` transaction hash (a settlement `transaction` from `pay`) is read as a transaction, a plain number as a block. You get its receipt checks, its proof state and the proof of its block.
    ```sh
-   node demo/pay-flow.mjs trace $TX
-   curl -fsS https://coord.taifoon.dev/v1/chain/1000007/tx/$TX/receipt
+   npx -y @taifoon/starknet prove $TX --json
    ```
 
-Fill in: `$BLOCK` a Starknet block number; `$TX` a Starknet transaction hash (a settlement, a payout).
+Fill in: `$BLOCK` a Starknet block number; `$TX` a Starknet transaction hash (a settlement from `pay`, or any transaction).
+
+## Notes
+
+- A block that is not under the root answers `proven: false`; that is the answer, not an error to retry.
+- A transaction's proof carries its receipt checks and the proof state; a block is final once its state update is verified on Ethereum.

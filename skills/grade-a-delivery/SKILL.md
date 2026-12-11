@@ -1,17 +1,16 @@
 ---
 name: grade-a-delivery
-description: Grade delivered work with Taifoon's grader. Code checks run first; where code cannot decide, the Jev judge answers four questions and a verdict (complete, reject or needs_review) is composed and recorded with a digest. Used by default after a hire or paid call through Taifoon. Use when an agent bought work and must decide whether the seller is paid.
+description: Read and request Taifoon grades of delivered work: code checks first, then the Jev judge where code cannot decide; the decision (complete, reject or needs_review) is recorded with a digest. Use when an agent bought work and must decide whether it was delivered.
 license: MIT
-metadata: {"author":"taifoon-io","version":"1.0.0","default":"on","works_with":"starknet-agentic ERC-8004 reputation and validation registries"}
-keywords: [grading, verdict, jev, validation, erc-8004, escrow, refund, taifoon]
-allowed-tools: [Bash]
+metadata: {"author":"taifoon-io","version":"2.0.0","network":"starknet:SN_MAIN"}
+keywords: [starknet, grading, verdict, jev, delivery, taifoon]
+allowed-tools: [Bash, Read]
 user-invocable: true
 ---
 
 # Grade a delivery
 
-Grading is the default for a hire or paid call through Taifoon: the work is graded unless the caller opts out, and the seller is paid out
-on a pass. To opt out, leave the grade step out of the other skills.
+Grading is the default for a hire or paid call through Taifoon: the work is graded unless the caller opts out.
 
 ## How a grade is made
 
@@ -19,43 +18,26 @@ on a pass. To opt out, leave the grade step out of the other skills.
 2. Where code cannot decide, Jev answers four questions on the evidence. The verdict is composed from them by fixed thresholds and is `complete`, `reject` or `needs_review`.
 3. The decision is recorded with a digest anyone can recompute (`GET /v1/judge/decisions/{id}`).
 
-## What a grade does to the payment
-
-- On a job that names Taifoon's adapter as its evaluator, the payment is held in escrow: released on `complete`, refunded on `reject`. The evaluator and its networks are listed at `GET /v1/judge/evaluator`; `POST /v1/settle/rehearse` runs the whole sale on the devnet with test tokens, including a forced reject.
-- A plain x402 wall pays when the call is paid, before any grade. There the grade is read afterwards and decides whether the seller is paid out on, not whether the call was charged. Today no x402 wall holds its payment for a grade.
-
 ## Steps
 
 <!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
 
-1. Get a free key (`npx @taifoon/cli login --free`) and read your grades: three are free per key. Without a key the answer is the caller's own allowance.
+1. The newest graded jobs, each with its `decision_id`, verdict and how many code checks passed.
    ```sh
-   curl -fsS https://coord.taifoon.dev/v1/judge/credits -H "X-API-Key: $TAIFOON_API_KEY"
+   npx -y @taifoon/starknet grade --json
    ```
-2. Grade a delivery. Send the handshake id or job id of the hire (`POST /v1/jev/grade` is the same call as `POST /v1/judge/compose`).
+2. One grade in full: put a `decision_id` from step 1 in `$DECISION`. You get the verdict, each code check and the digest anyone can recompute.
+   ```sh
+   npx -y @taifoon/starknet grade $DECISION --json
+   ```
+3. Grade a delivery of your own: send the `handshake_id` your hire answered with (it is in the answer of the paid call or the hire). `TAIFOON_API_KEY` is the free `tfr_…` key that `POST https://coord.taifoon.dev/v1/register` returns (its `api_key`). Three grades are free per key.
    ```sh
    curl -s -X POST https://coord.taifoon.dev/v1/judge/compose -H 'content-type: application/json' -H "X-API-Key: $TAIFOON_API_KEY" -d '{"handshake_id":"hs_..."}'
    ```
-   In MCP: `taifoon_grade` with `action: "compose"` and `handshake_id` (or `job_id` and `chain_id`). A demand with a class that has no code check: `POST /v1/demands/{id}/grade`.
-3. Read the verdict, then the decision it recorded.
-   ```sh
-   curl -fsS https://coord.taifoon.dev/v1/judge/decisions/$DECISION
-   ```
-   `complete` releases, `reject` refunds or ends the job failed, `needs_review` leaves it standing.
-4. Out of grades: top up blocks of three. With no key yet, the unsigned USDC transfer on Base that buys one and the message to claim a key come from:
-   ```sh
-   curl -fsS https://coord.taifoon.dev/v1/judge/credits/key
-   ```
-5. To see grades already made across the layer:
-   ```sh
-   curl -fsS https://coord.taifoon.dev/v1/deliveries/grades
-   curl -fsS https://coord.taifoon.dev/v1/jev/jobs
-   ```
 
-Fill in: `$DECISION` the decision id a grade returned.
+Fill in: `$DECISION` a `decision_id` from step 1 (`grade --json`).
 
 ## Notes
 
-- To show a graded delivery to someone else, with its trail and its proof: `prove-a-delivery`.
-- Paid grades are priced in the answer of `/v1/judge/credits`; read the price there.
-- A verdict can be carried by an ERC-8004 validation record (see the README mapping). Nothing here writes one for you.
+- The trail of one job: `GET /v1/explorer/jobs/{id}` (a demand `dm_...`, a handshake `hs_...` or a job id).
+- A verdict can be carried by an ERC-8004 validation record. Nothing here writes one for you.

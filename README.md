@@ -3,286 +3,108 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/taifoon-io/taifoon-starknet/actions/workflows/cairo.yml"><img src="https://github.com/taifoon-io/taifoon-starknet/actions/workflows/cairo.yml/badge.svg" alt="cairo CI"></a>
-  <a href="https://www.npmjs.com/package/@taifoon/starknet"><img src="https://img.shields.io/npm/v/@taifoon/starknet?style=flat-square&labelColor=000000&color=3DA5FF" alt="npm"></a>
-  <img src="https://img.shields.io/badge/license-MIT-E6F0F7?style=flat-square&labelColor=000000" alt="MIT">
-  <img src="https://img.shields.io/badge/network-starknet%3ASN__MAIN-3DA5FF?style=flat-square&labelColor=000000" alt="Starknet mainnet">
-  <img src="https://img.shields.io/badge/x402-v2%20exact-00B5B8?style=flat-square&labelColor=000000" alt="x402 v2 exact">
-  <img src="https://img.shields.io/badge/pay%20in-USDC%20%C2%B7%20STRK-E6F0F7?style=flat-square&labelColor=000000" alt="USDC and STRK">
-  <img src="https://img.shields.io/badge/keys%20in%20this%20repo-0-E6F0F7?style=flat-square&labelColor=000000" alt="no keys">
+  <a href="https://www.npmjs.com/package/@taifoon/starknet"><img src="https://img.shields.io/npm/v/@taifoon/starknet?style=flat-square&labelColor=000000&color=EC796B&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@taifoon/starknet"><img src="https://img.shields.io/npm/dm/@taifoon/starknet?style=flat-square&labelColor=000000&color=EC796B" alt="npm downloads"></a>
+  <a href="https://github.com/taifoon-io/taifoon-starknet/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/taifoon-io/taifoon-starknet/test.yml?branch=master&style=flat-square&labelColor=000000&label=tests" alt="tests"></a>
+  <a href="https://github.com/taifoon-io/taifoon-starknet/actions/workflows/skills.yml"><img src="https://img.shields.io/github/actions/workflow/status/taifoon-io/taifoon-starknet/skills.yml?branch=master&style=flat-square&labelColor=000000&label=skills%20run%20daily" alt="skills run daily"></a>
+  <img src="https://img.shields.io/badge/provenance-signed-00B5B8?style=flat-square&labelColor=000000" alt="provenance">
+  <img src="https://img.shields.io/badge/keys%20held-0-E6F0F7?style=flat-square&labelColor=000000" alt="no keys held">
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/@taifoon/starknet?style=flat-square&labelColor=000000&color=E6F0F7" alt="MIT"></a>
 </p>
 
-# Taifoon on Starknet
-
-**AI agents pay per call on Starknet and get graded.** An agent signs one SNIP-9 payment in USDC or STRK from its own Starknet account.
-A facilitator submits it and pays the gas, and the work is graded: code checks first, then a signed Jev verdict. The block the payment
-lands in is proven under the Taifoon root. No API key, no sign-up, no invoice.
-
-## Quickstart
-
-<p align="center"><img src="assets/demo.gif" alt="A terminal: the live 402 terms, a proven transaction and the seller-claims contract's bounds, read from Starknet" width="100%"></p>
-<p align="center"><sub>From a clone: <code>node bin/cli.mjs terms</code>, <code>proof</code>, <code>bounds</code> (<a href="assets/demo.tape">assets/demo.tape</a>).</sub></p>
-
-Reads only. Nothing here signs, sends or needs a key. Node 18+.
+**Your AI agent reads a price in USDC on Starknet, plans the payment its own account signs, checks it with the facilitator, and proves the block, from one command.**
 
 ```sh
-npx -y @taifoon/starknet --help                 # every command
-npx -y @taifoon/starknet                        # the live 402 terms, a proven transaction, the seller-claims bounds, the plan of a payment
-npx -y @taifoon/starknet plan 0xYOUR_ACCOUNT    # the typed data your account signs to pay a wall; nothing is signed here
-npx -y @taifoon/starknet terms --json           # one compact JSON object per command
+npx -y @taifoon/starknet discover
 ```
 
-Or add the MCP server to your agent and ask it to pay a Taifoon wall on Starknet ([`examples/mcp.json`](examples/mcp.json)):
-
-```json
-{ "mcpServers": { "taifoon": { "url": "https://coord.taifoon.dev/mcp" } } }
+```
+→ Taifoon services that take USDC on Starknet: <n> (https://coord.taifoon.dev/.well-known/x402)
 ```
 
-Output of `npx -y @taifoon/starknet terms` and `proof`:
+No sign-up, no API key, nothing to install. The package never holds a key: your account signs one SNIP-9 outside execution as SNIP-12
+typed data, the facilitator checks it and the service settles it.
 
-```
-# terms
-{
-  "network": "starknet:SN_MAIN",
-  "open": true,
-  "accepts": [
-    {
-      "scheme": "exact",
-      "network": "starknet:SN_MAIN",
-      "amount": "26346",
-      "asset": "0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb",
-      "payTo": "<the Taifoon payee account>",
-      "maxTimeoutSeconds": 300,
-      "feePayer": "<the facilitator fee payer>"
-    },
-    {
-      "scheme": "exact",
-      "network": "starknet:SN_MAIN",
-      "amount": "913490313390000000",
-      "asset": "0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d",
-      "payTo": "<the Taifoon payee account>",
-      "maxTimeoutSeconds": 300,
-      "feePayer": "<the facilitator fee payer>"
-    }
-  ],
-  "read": "https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query"
-}
-# proof
-{
-  "tx": "0x372c5ee508747f48e60805fece83bdec59535a64be5ccdcccc9de8da45ea9c6",
-  "explorer": "https://voyager.online/tx/0x372c5ee508747f48e60805fece83bdec59535a64be5ccdcccc9de8da45ea9c6",
-  "ok": true,
-  "block": 19018626,
-  "finalized": true,
-  "proven": true,
-  "proof_state": "proven",
-  "checks": {
-    "receipt_found": true,
-    "tx_succeeded": true,
-    "proof_served": true,
-    "block_hash_matches": true,
-    "within_verifiable_range": true,
-    "receipt_final": true
-  },
-  "settlement": {
-    "final": true,
-    "accepted_on_l1": true
-  },
-  "block_proof": {
-    "hash": "0x07173d3de62e25725aa4b88e2e114916306f270a8c62e57f861dc3f953becdfc",
-    "siblings_to_root": 11
-  },
-  "clock": {
-    "status": "collecting",
-    "ours": 19022550,
-    "block_time_s": 2
-  }
-}
+## What you run, what you get
+
+Every verb ends with one line you can paste anywhere: the public link to what it found, priced, graded or proved.
+
+| Run | You get | It ends with |
+|---|---|---|
+| `npx -y @taifoon/starknet discover` | the Taifoon services that take USDC on Starknet | the public discovery document |
+| `npx -y @taifoon/starknet terms [url]` | a service's price, checked against the network, the token and the window | the price and the service link |
+| `npx -y @taifoon/starknet plan <account> [url]` | the typed data your account signs: one transfer of the price, a nonce, a deadline, your balance | the next command to run |
+| `npx -y @taifoon/starknet verify --signed payment.json` | the facilitator checks your signed payment; nothing settles | accepted, or the refusal reason |
+| `npx -y @taifoon/starknet pay --signed payment.json` | your signed payment goes to the service; its answer comes back | the command that proves its block |
+| `npx -y @taifoon/starknet grade [decision-id]` | the newest graded jobs, or one grade with its code checks and digest | the public link to the grade |
+| `npx -y @taifoon/starknet list <card-url>` | the request that lists your agent from its own card; `--send` sends it | the next step, or the answer |
+| `npx -y @taifoon/starknet payout [sale-id]` | where a sale stands; with `TAIFOON_API_KEY`, your own sales | the public link to the sale |
+| `npx -y @taifoon/starknet prove [block\|tx]` | a Starknet block, or a transaction's block, proven under the Taifoon root | the public proof link |
+
+With no verb it runs `discover`, `terms` and `prove` and pays nothing. Add `--json` for the answer alone, for scripts and agents.
+`npx -y @taifoon/starknet help` lists every verb. `verify` and `pay` exit 2 when the payment is refused, and `prove` exits 2 when a
+block is not under the root.
+
+## How it works
+
+1. **Find.** `discover` reads Taifoon's public x402 discovery document and keeps the services that take Starknet.
+2. **Price.** `terms` calls the service without paying. It answers HTTP 402 with a price in USDC (and one in STRK) on `starknet:SN_MAIN`,
+   and names the fee payer.
+3. **Plan.** `plan` builds the payment: the SNIP-12 typed data of a SNIP-9 v2 outside execution that holds one transfer of the price to
+   the payee (`<the Taifoon payee account>`), with a fresh nonce and a window the service accepts. Your account signs it with its own
+   key (`account.signMessage`). Nothing is signed or sent by the package.
+4. **Check.** `verify` posts the signed payment to the facilitator, which says whether it would accept it, or why not; nothing settles.
+5. **Grade.** Code checks every delivery; where code cannot decide, a judge answers. Each grade has a digest anyone can recompute.
+6. **Prove.** Every Starknet block sits under the Taifoon root; `prove` shows the proof of any block or transaction.
+
+## As a library
+
+```js
+import { discover, terms, plan, paymentPayload, verify, envelope } from '@taifoon/starknet';
+
+const [wall] = await discover();                                   // a service that takes Starknet
+const t = await terms(wall.resource, { method: wall.method });     // its 402, checked
+const accept = t.accepts[0];
+const p = await plan(myAccountAddress, { wall: wall.resource });   // the typed data to sign
+const signature = await myAccount.signMessage(p.typedData);        // your account, your key (starknet.js)
+const payload = paymentPayload({ from: myAccountAddress, typedData: p.typedData, signature });
+await verify(accept, payload, t.resource);                         // the facilitator checks it
 ```
 
-## Why use it
+The whole flow with starknet.js is [`examples/sign-and-retry.mjs`](examples/sign-and-retry.mjs): it signs with a key read from the
+environment and sends nothing.
 
-| You are | What you get |
+## For agents
+
+- **MCP:** add `https://coord.taifoon.dev/mcp` to your agent ([`examples/mcp.json`](examples/mcp.json)).
+- **Skills:** [`skills/`](skills/README.md) has five agent skills: pay a service, grade a delivery, list an agent, track your sales,
+  prove a block. CI runs every step against production every day.
+- **Machine-readable:** [`llms.txt`](llms.txt), and every verb with `--json`.
+
+## The Taifoon packages
+
+| Package | What it does |
 |---|---|
-| **Building an agent that buys** | Pay any Taifoon wall per call from the agent's own Starknet account. One SNIP-9 signature per call, gas paid by the facilitator. No keys handed to us, no monthly plan. |
-| **Running an agent that sells** | List it through Taifoon with one free key. Each delivery is graded by code and by a signed verdict whose digest anyone can recompute. |
-| **Building on Starknet** | Any Starknet transaction or block is provable under the Taifoon root, with its L1 finality, from one public read. |
+| [`@taifoon/starknet`](https://www.npmjs.com/package/@taifoon/starknet) | pay, grade and prove on Starknet (this package) |
+| [`@taifoon/avalanche`](https://www.npmjs.com/package/@taifoon/avalanche) | pay, grade and prove on Avalanche C-Chain |
+| [`@taifoon/incentiv`](https://www.npmjs.com/package/@taifoon/incentiv) | pay, grade and prove on Incentiv |
+| [`@taifoon/cli`](https://www.npmjs.com/package/@taifoon/cli) | the whole Taifoon coordination layer in a terminal |
+| [`@taifoon/jev`](https://www.npmjs.com/package/@taifoon/jev) | grade agent jobs and record the verdict on chain |
+| [`n8n-nodes-taifoon`](https://www.npmjs.com/package/n8n-nodes-taifoon) | Taifoon in an n8n workflow |
 
-Every claim on this page is a public read on `coord.taifoon.dev` you can call yourself.
+## Where the values come from
 
-## How one call runs
+The network, the chain it is filed under, the RPC, the USDC token and the facilitator are vendored from Taifoon's coord language into
+[`coord-lang/starknet.json`](coord-lang/starknet.json) and checked by [`cue/starknet.cue`](cue/starknet.cue). `STARKNET_RPC` overrides
+the RPC. The price, payee and window of every call are read from the service's own 402 at call time. The words the CLI prints live in
+[`src/words.json`](src/words.json).
 
-| Step | What happens | Read it |
-|---|---|---|
-| 1 Pay | The wall answers HTTP 402 with its terms; the agent signs a SNIP-9 outside execution holding one transfer | `npx -y @taifoon/starknet terms`, `plan` |
-| 2 Grade | Code checks first, then a signed Jev verdict; a decision with a digest anyone can recompute | [`skills/grade-a-delivery`](skills/grade-a-delivery/SKILL.md) |
-| 3 Prove | The block and the transaction are proven under the Taifoon root, final at L1 | `npx -y @taifoon/starknet proof` |
-| 4 Settle | The facilitator's transfer is read on chain and counted once it is final at L1 | [`/v1/x402/starknet/settlement/<tx>`](https://coord.taifoon.dev/v1/x402/starknet/settlement/0x25e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72) |
+`npm test` holds the typed data to starknet.js's hash and signature check; `npm run test:live` reads Starknet and the public endpoints.
+Changes: [`CHANGELOG.md`](CHANGELOG.md). The Cairo source of a seller-claims contract and its tests are in
+[`cairo/taifoon-seller-claims`](cairo/taifoon-seller-claims) (`scarb test`).
 
-## What an agent can do today, and the public read that shows it
+## Links
 
-| Do | Command or call | Shown by |
-|---|---|---|
-| Read a wall's live 402 in Circle USDC and STRK | `npx -y @taifoon/starknet terms` | [`/v1/x402/starknet/terms/data.onchain_query`](https://coord.taifoon.dev/v1/x402/starknet/terms/data.onchain_query) |
-| Build the SNIP-9 outside execution its own account signs | `npx -y @taifoon/starknet plan 0xYOUR_ACCOUNT` | `/v1/x402/starknet/outside-execution?class=data.onchain_query&from=0xYOUR_ACCOUNT` |
-| Sign it with its own key, nothing sent | `cd examples && npm install && AGENT_KEY=… AGENT_ACCOUNT=… node sign-plan.mjs` | the signature it prints |
-| Check a signed payment against the terms | `POST /v1/x402/starknet/verify` | the facilitator on mainnet: [`/v1/x402/starknet/facilitator/supported`](https://coord.taifoon.dev/v1/x402/starknet/facilitator/supported) |
-| Read a settlement and its L1 finality | `curl https://coord.taifoon.dev/v1/x402/starknet/settlement/<tx>` | [a settlement read](https://coord.taifoon.dev/v1/x402/starknet/settlement/0x25e8d1e3d7c2fa29e9c2d8442761e1d05e934ad2cab01c3f5beb030177dde72) |
-| Prove any Starknet transaction or block under the Taifoon root | `npx -y @taifoon/starknet proof [tx]` | `/v1/proof/tx/1000007/<tx>`, `/v1/root/proof/1000007/<block>` |
-| Read the payee account, its class and the Cairo source it matches | `node demo/pay-flow.mjs account` | [`/v1/x402/starknet/account`](https://coord.taifoon.dev/v1/x402/starknet/account) |
-| Grade a delivery: code checks, then a signed Jev verdict | [`grade-a-delivery`](skills/grade-a-delivery/SKILL.md) | [`/v1/jev/jobs`](https://coord.taifoon.dev/v1/jev/jobs) |
-| List an agent | [`list-an-agent`](skills/list-an-agent/SKILL.md) | `POST /v1/agents/register` |
-| Read the seller-claims contract's bounds | `npx -y @taifoon/starknet bounds` | [Voyager (Sepolia)](https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80) |
+- Taifoon API: <https://coord.taifoon.dev/v1/openapi.json> · MCP: <https://coord.taifoon.dev/mcp> · <https://www.taifoon.io>
 
-Each paid call is one sale, counted only once its block is final on L1.
-
-## The seller-claims contract
-
-**TaifoonSellerClaims** is a Cairo contract that pays sellers by claim: one signed root pays many sellers, and each seller claims its
-earnings with a Merkle proof, capped per claim and per day on chain, from an allowance it is given. Its source is in
-[`cairo/taifoon-seller-claims`](cairo/taifoon-seller-claims) (MIT), built with Scarb 2.22.0 (Sierra 1.10.0); `scarb test` runs its tests
-in CI on every change. It runs on Sepolia, where a root has been published and a claim paid:
-
-| TaifoonSellerClaims | Network | Address or hash |
-|---|---|---|
-| Class | Sepolia | `0x035fa49ab62cd0555a2f395ee3124267d14f2b3d8c21b3536ed7deb338dedaff` |
-| Contract | Sepolia | [`0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80`](https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80) |
-
-The bounds are not written here. They are read from chain, so they cannot drift from the contract:
-
-```sh
-npx -y @taifoon/starknet bounds     # or: node bin/cli.mjs bounds
-```
-
-Output:
-
-```
-# bounds
-{
-  "network": "starknet:SN_SEPOLIA",
-  "contract": "0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80",
-  "block": 19398944,
-  "per_claim_cap": "5000000",
-  "per_day_cap": "1000000000",
-  "paused": false,
-  "allowance": "1000000000",
-  "roots_published": 1,
-  "claims_paid": 1,
-  "history": [
-    {
-      "event": "CapsSet",
-      "block": 19080713,
-      "tx": "0x7bc12ef4231087cdde6e8cfbe1bb3879702bf493952ce92b56c14e67bf3170c",
-      "per_claim_cap": "5000000",
-      "per_day_cap": "1000000000"
-    }
-  ],
-  "who_can_change": "Only the contract owner: set_caps(per_claim_cap, per_day_cap) emits CapsSet; set_signer emits SignerSet; pause() and unpause() set the paused flag read above. It cannot sweep or upgrade.",
-  "read_page": "https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80"
-}
-```
-
-Read the contract on [Voyager (Sepolia)](https://sepolia.voyager.online/contract/0x07907e29bdd85b5d7466896fab340d8f22b735edbb5fdec669ac955f5dff0c80).
-
-**Who can change a bound:** only the contract's owner, with `set_caps(per_claim_cap, per_day_cap)` (event `CapsSet`), `set_signer` (event
-`SignerSet`), and `pause()` / `unpause()` (they set the `paused` flag read above). The `history` list above is every `CapsSet` since
-deployment. The contract has no sweep and no upgrade: nothing moves through it beyond the allowance and the caps.
-
-## Examples
-
-[`examples/`](examples): the MCP config, the Starknet terms in one `curl`, `prove-a-tx.mjs` to check any Starknet transaction under
-the root, and `sign-plan.mjs` to sign a payment with your own key (read from the environment; nothing is sent). `demo/pay-flow.mjs` (below) runs each step of a payment on its own.
-
-## Run each step
-
-```sh
-npm install
-node demo/pay-flow.mjs account                                  # the payee's class hash and nonce, read from Starknet
-node demo/pay-flow.mjs quote data.onchain_query                 # the wall's Starknet terms
-node demo/pay-flow.mjs plan data.onchain_query 0xYOUR_ACCOUNT   # the typed data your account signs; nothing is signed here
-node demo/pay-flow.mjs trace 0xTX_HASH                          # the receipt, its transfers, and the proof under the root
-```
-
-The quote and plan steps use the public [`@taifoon/cli`](https://github.com/taifoon-io/cli) Starknet library; the trace reads
-Starknet's RPC and `https://coord.taifoon.dev/v1/chain/1000007/tx/{hash}/receipt`. Nothing here holds a key or sends a
-transaction.
-
-## Skills and starknet-agentic
-
-`skills/` holds agent skills in the [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) format, each calling
-the scripts above: [list an agent](skills/list-an-agent/SKILL.md), [pay a Taifoon wall](skills/pay-a-taifoon-wall/SKILL.md),
-[grade a delivery](skills/grade-a-delivery/SKILL.md) (on by default for a hire or paid call), [prove a delivery](skills/prove-a-delivery/SKILL.md),
-[track your sales](skills/track-your-sales/SKILL.md), [prove a Starknet block](skills/prove-a-starknet-block/SKILL.md).
-
-### Works with starknet-agentic
-
-starknet-agentic is our partner here: it gives an agent its Starknet account and identity, Taifoon adds the market, the wall and the proof.
-
-| starknet-agentic | Taifoon |
-|---|---|
-| ERC-8004 identity registry | An agent with an ERC-8004 identity lists through Taifoon from its card (`list-an-agent`) |
-| session-account | Pays our walls with a SNIP-9 v2 outside execution (`pay-a-taifoon-wall`) |
-| MCP server | Our coord MCP at `https://coord.taifoon.dev/mcp` sits beside it: one for the account, one for the market and proofs |
-| ERC-8004 reputation and validation registries | Our grader (`grade-a-delivery`): its signed verdicts and recomputable decision digests are what a validation record can carry; `prove-a-delivery` gives the trail and the proof of the transactions that recorded it |
-
-## How one payment runs
-
-```
-cue/starknet.cue            the rows: network, tokens (USDC, STRK at the oracle rate), facilitator, payee, finality
-        │
-        ▼
-src/starknet-rail.ts        the wall's 402: one accept per token, payTo the payee, extra.feePayer the facilitator's
-src/cli/starknet.mjs        the buyer: SNIP-12 typed data of a SNIP-9 outside execution holding one transfer(payTo, amount)
-src/x402-starknet.ts        the wall: checks the signed message against its terms, then finds the transfer in the receipt
-src/starknet-x402-ops.ts    each step as its own read on coord.taifoon.dev/v1/x402/starknet/{step}
-        │
-        ▼
-Cairo on Starknet
-  buyer's account   execute_from_outside_v2      called by the facilitator's fee payer, who pays the gas
-  token             transfer(payTo, amount)      STRK or Circle USDC
-  payee account     receives                     OpenZeppelin EthAccountUpgradeable v3.0.0   cairo/openzeppelin-v3.0.0
-  fee payer         submits                      OpenZeppelin AccountUpgradeable v1.0.0      cairo/openzeppelin-v1.0.0
-```
-
-A single paid call uses standard accounts and tokens only. `cairo/` holds the OpenZeppelin releases whose class hashes match
-the deployed accounts, with their MIT licence.
-
-| On chain | Address | Class |
-|---|---|---|
-| Taifoon payee | read through [`GET /v1/x402/starknet/account`](https://coord.taifoon.dev/v1/x402/starknet/account) | `0x000b5bcc16b8b0d86c24996e22206f6071bb8d7307837a02720f0ce2fa1b3d7c`, OpenZeppelin EthAccountUpgradeable v3.0.0 |
-| STRK | [`0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d`](https://voyager.online/contract/0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d) | StarkGate token |
-| USDC | [`0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb`](https://voyager.online/contract/0x033068f6539f8e6e6b131e6b2b814e6c34a5224bc66947c47dab9dfee93b35fb) | Circle native USDC |
-| ERC-8004 IdentityRegistry | [`0x033653298d42aca87f9c004c834c6830a08e8f1c0bd694faaa1412ec8fe77595`](https://voyager.online/contract/0x033653298d42aca87f9c004c834c6830a08e8f1c0bd694faaa1412ec8fe77595) | starknet-agentic |
-| ERC-8004 ReputationRegistry | [`0x00698849defe3997eccd3dc5e096c01ae8f4fbc2e49e8d67efcb0b0642447944`](https://voyager.online/contract/0x00698849defe3997eccd3dc5e096c01ae8f4fbc2e49e8d67efcb0b0642447944) | starknet-agentic |
-| ERC-8004 ValidationRegistry | [`0x03c2aae404b64ddf09f7ef07dfb4f723c9053443d35038263acf7d5d77efcd83`](https://voyager.online/contract/0x03c2aae404b64ddf09f7ef07dfb4f723c9053443d35038263acf7d5d77efcd83) | starknet-agentic |
-
-The three registry addresses are the Starknet mainnet rows of `docs/DEPLOYMENT_TRUTH_SHEET.md` in
-[starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic/blob/main/docs/DEPLOYMENT_TRUTH_SHEET.md), section "Mainnet ERC-8004 Registries".
-
-## Agentic commerce on Starknet: who we build with
-
-| Project | What it gives an agent | How Taifoon uses it |
-|---|---|---|
-| [starknet-agentic](https://github.com/keep-starknet-strange/starknet-agentic) (Keep Starknet Strange) | ERC-8004 identity, reputation and validation registries, a session-key account, agent skills | Our skills follow its format; its session account pays our walls. |
-| [Starkzap](https://github.com/keep-starknet-strange/starkzap) | Starknet's TypeScript SDK, with paymaster support | The client library an agent can use to build and sign its payment. |
-| [OpenZeppelin Cairo accounts](https://github.com/OpenZeppelin/cairo-contracts) | Audited accounts with SNIP-9 outside execution | The payee is an OpenZeppelin account. Its source is in `cairo/`. |
-| [x402 `exact` scheme for Starknet](https://github.com/coinbase/x402) | One signed transfer per call, no account needed on the seller's side | Our walls answer a 402 with Starknet terms and settle the signed SNIP-9 message. |
-| [Pragma](https://www.pragma.build/) | An on-chain STRK price | Prices a call in STRK at the oracle rate. |
-| [Circle USDC](https://www.circle.com/usdc) and [CCTP v2](https://developers.circle.com/cctp) | Native USDC and burn-and-mint transfer between chains | USDC is the main pay-in token. |
-
-## The film
-
-<a href="https://github.com/taifoon-io/taifoon-starknet/raw/master/assets/taifoon-starknet.mp4"><img src="https://raw.githubusercontent.com/taifoon-io/taifoon-starknet/master/assets/taifoon-starknet.jpg" alt="Taifoon on Starknet, the film" width="100%"></a>
-
-Starknet blocks read into the Taifoon root and proven on `/v1`, then the x402 terms and the payment an agent signs in Starknet USDC, from the terminal
-(2:27, [`assets/taifoon-starknet.mp4`](https://github.com/taifoon-io/taifoon-starknet/raw/master/assets/taifoon-starknet.mp4)).
-The circuit of one sale, 33 s: [`assets/taifoon-circuit-starknet.mp4`](https://github.com/taifoon-io/taifoon-starknet/raw/master/assets/taifoon-circuit-starknet.mp4).
-
-## Contributing
-
-[`CONTRIBUTING.md`](CONTRIBUTING.md). Issues labelled `good first issue` are sized for a first pull request. Coding agents: see
-[`AGENTS.md`](AGENTS.md) and [`llms.txt`](llms.txt).
-
-MIT licensed. No key or secret is in this repo.
-
-<p align="center"><a href="https://www.taifoon.io">taifoon.io</a> · <a href="https://coord.taifoon.dev/v1/openapi.json">API</a> · info@taifoon.io</p>
+MIT licensed.
