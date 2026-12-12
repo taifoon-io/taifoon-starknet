@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `discover` lists every Taifoon service that takes USDC on Starknet, not only the rail's door classes: every wall's Starknet offer is
+  priced at the facilitator's minimum and settles.
+- `plan` builds the payment for any service: a class wall by its class, any other service from the Starknet entry of its own 402.
+
 ## 0.2.0
 
 - The verbs: `discover`, `terms`, `plan`, `verify`, `pay`, `grade`, `list`, `payout`, `prove`. With no verb it runs `discover`, `terms` and `prove` and pays nothing.
